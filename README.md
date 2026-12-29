@@ -44,7 +44,7 @@
 
 ## 版本
 
-- `v2.0`：加入進階、限時模式與超級獎品
-- `v1.0`：初階模式
+- 第二版（`3076c1f`）：加入進階、限時模式與超級獎品
+- 初版（`4c92e01`）：初階模式
 
-退回舊版的 `index.html`：`git checkout v1.0 -- index.html`
+退回舊版的 `index.html`：`git checkout 4c92e01 -- index.html`

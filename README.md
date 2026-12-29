@@ -10,6 +10,10 @@
 
 放到 GitHub Pages：Settings → Pages → Deploy from a branch → `main` / `(root)`。
 
+## iPhone 離線版
+
+在 `ios-offline/`，可以加入主畫面、不用網路就能玩。安裝方法見[裡面的說明](ios-offline/README.md)。改完遊戲要重新執行 `python3 ios-offline/src/build.py`。
+
 ## 三種模式
 
 | 模式 | 大小 | 內容 |

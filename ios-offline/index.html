@@ -42,15 +42,18 @@ html,body{height:100%;overflow:hidden}
 body{display:flex;flex-direction:column}
 #net{flex:none}
 body>main{flex:1;min-height:0;width:100%;overflow-y:auto;-webkit-overflow-scrolling:touch}
-body>#home,body>#book{margin:0 auto}
+body>#home,body>#book,body>#who,body>#edit{margin:0 auto}
+input{-webkit-user-select:text;user-select:text}
 body>#game{height:auto;overflow:hidden}
 body>#party .home{top:calc(14px + env(safe-area-inset-top));left:calc(16px + env(safe-area-inset-left))}
 </style>
 </head>
 <body>
 <style>
-#home,#book{max-width:980px;margin:auto;padding-bottom:40px}
+#home,#book,#who,#edit{max-width:980px;margin:auto;padding-bottom:40px}
 h1,h2{font-size:clamp(28px,7vw,46px);line-height:1.1;margin:0;font-weight:400}
+#home h1{font-size:clamp(20px,5.5vw,46px);white-space:nowrap}
+#toWho{overflow:hidden;border:3px solid #fff}#toWho svg,#toWho img,.av svg,.av img,#pv>*,#foods svg{width:100%;height:100%;display:block;object-fit:cover}
 #sizes{display:flex;justify-content:center;gap:14px;padding:4px 16px 20px}
 #sizes button{background:#b9e0f5;border-radius:22px;padding:12px;width:98px;display:grid;justify-items:center;gap:6px;font-size:20px;line-height:1}
 #sizes button[aria-pressed=true]{background:var(--sun);box-shadow:0 5px 0 #cf9d17}
@@ -76,7 +79,7 @@ h1,h2{font-size:clamp(28px,7vw,46px);line-height:1.1;margin:0;font-weight:400}
 </style>
 <div id="net" hidden></div>
 <main id="home">
-  <div class="bar"><h1>冰雪動物拼圖</h1><span class="sp"></span>
+  <div class="bar"><button class="round" id="toWho" aria-label="換人玩"></button><h1>冰雪動物拼圖</h1><span class="sp"></span>
     <button class="round snd" aria-label="聲音開關"></button>
     <button class="round" id="toBook" aria-label="貼紙簿"><svg viewBox="0 0 24 24"><path d="M12 3l2.7 5.6 6.1.8-4.5 4.2 1.2 6.1L12 16.7l-5.5 3 1.2-6.1L3.200 9.400l6.100-.8z" fill="#ffd34d"/></svg></button></div>
   <div id="modes" role="group" aria-label="遊戲模式"></div>
@@ -86,6 +89,28 @@ h1,h2{font-size:clamp(28px,7vw,46px);line-height:1.1;margin:0;font-weight:400}
 </main>
 
 <style>
+#people{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:18px;padding:6px 16px}
+@media(min-width:680px){#people{grid-template-columns:repeat(4,minmax(0,1fr))}}
+#people button{display:grid;justify-items:center;gap:4px;padding:16px 8px 12px;background:#fff;border-radius:28px;box-shadow:0 6px 0 #4a9fd0}
+#people button:active{transform:translateY(3px);box-shadow:none}
+.av{width:min(112px,72%);aspect-ratio:1;border-radius:50%;overflow:hidden;display:block}
+.plus{background:#b9e0f5}.plus svg{fill:none;stroke:var(--ink);stroke-width:2.400;stroke-linecap:round;padding:28%}
+#people b{font-weight:400;font-size:22px;line-height:1.3;max-width:100%;overflow-wrap:anywhere}
+#people small{font-size:17px;display:flex;align-items:center;gap:4px;height:24px}#people small svg{width:22px;height:22px}
+#pen.on{background:var(--sun)}
+#edit form{margin:0 auto;max-width:460px;padding:0 16px;display:grid;gap:14px}
+#pv{width:150px;height:150px;margin:0 auto;border-radius:50%;overflow:hidden;border:6px solid #fff;background:#fff;touch-action:none}
+#crop{text-align:center;font-size:16px}#zoom{width:100%;height:44px;accent-color:var(--hot);margin:0}
+#pick{position:relative;justify-self:center;display:flex;align-items:center;gap:8px;min-height:50px;padding:0 22px;border-radius:26px;background:#fff;font-size:18px;box-shadow:0 4px 0 #4a9fd0;cursor:pointer}
+#pick svg{width:26px;height:26px;fill:none;stroke:currentColor;stroke-width:2.200;stroke-linejoin:round}
+#pick input{position:absolute;inset:0;opacity:0;width:100%;cursor:pointer;font-size:0}#pick:focus-within{outline:4px solid var(--hot);outline-offset:3px}
+#foods{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px}
+#foods button{aspect-ratio:1;border-radius:50%;overflow:hidden;border:5px solid #fff}#foods button[aria-pressed=true]{border-color:var(--hot);box-shadow:0 0 0 3px var(--hot)}
+#uname{font:inherit;font-size:22px;color:inherit;width:100%;min-height:54px;border:0;border-radius:18px;background:#fff;padding:0 18px;margin-top:-8px}#uname:focus{outline:4px solid var(--hot)}#uname::placeholder{color:#5f7898}
+#edit p{margin:0;text-align:center}#msg{color:#8f1420}#msg:empty{display:none}
+#kill{min-height:48px;text-decoration:underline}
+#sure{background:#fff;border-radius:22px;padding:16px;display:flex;flex-wrap:wrap;gap:12px;justify-content:center}#sure p{flex-basis:100%}
+#sure button{min-height:48px;padding:0 20px;border-radius:24px;background:#b9e0f5}#sure #yes{background:#a92733;color:#fff}
 #game{height:100%;height:100dvh;display:flex;flex-direction:column;overflow:hidden}
 #stage{flex:1;min-height:0;width:100%;touch-action:none;user-select:none;-webkit-user-select:none}
 #info{display:flex;align-items:center;justify-content:center;gap:10px;font-size:20px}
@@ -110,6 +135,25 @@ h1,h2{font-size:clamp(28px,7vw,46px);line-height:1.1;margin:0;font-weight:400}
 #fall svg,.snow svg{position:absolute;top:-50px;stroke:#fff;stroke-width:2.600;stroke-linecap:round;animation:fall linear infinite}
 @keyframes fall{to{transform:translateY(115vh) rotate(300deg)}}
 </style>
+<main id="who" hidden>
+  <div class="bar"><h1>誰要玩？</h1><span class="sp"></span><button class="round" id="pen" aria-label="修改角色"><svg viewBox="0 0 24 24"><path d="M4 20l1-5L16 4l4 4L9 19zM14 6l4 4"/></svg></button></div>
+  <div id="people"></div>
+</main>
+<main id="edit" hidden>
+  <div class="bar"><button type="button" class="round" id="toList" aria-label="回到角色"><svg viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg></button><h1>新增角色</h1></div>
+  <form autocomplete="off">
+    <div id="pv"></div>
+    <label id="crop" hidden>拖曳照片可以移動，拉桿可以放大<input id="zoom" type="range" min="1" max="4" step="0.01" value="1"></label>
+    <label id="pick"><svg viewBox="0 0 24 24"><path d="M4 8h4l2-3h4l2 3h4v11H4z"/><circle cx="12" cy="13" r="3.500"/></svg>上傳照片<input id="photo" type="file" accept="image/*"></label>
+    <div id="foods" role="group" aria-label="選一個貼圖"></div>
+    <label for="uname">名字</label>
+    <input id="uname" type="text" maxlength="10" placeholder="例如：小安" enterkeyhint="done">
+    <p id="keep" hidden></p><p id="msg" role="alert"></p>
+    <button class="go" id="ok" type="submit">完成</button>
+    <button type="button" id="kill">刪除這個角色</button>
+    <div id="sure" hidden><p></p><button type="button" id="no">不刪除</button><button type="button" id="yes">確定刪除</button></div>
+  </form>
+</main>
 <main id="game" hidden>
   <div class="bar">
     <button class="round home" aria-label="回到選圖"><svg viewBox="0 0 24 24"><path d="M3 11l9-8 9 8M6 9.500V20h12V9.500"/></svg></button><span class="sp" id="info"></span>
@@ -307,9 +351,17 @@ const fl=c=>`<svg viewBox="0 0 24 24" class="${c}"><path d="${flake}"/></svg>`;
 /* ---------- 模式與進度 ---------- */
 const MODE={basic:{t:'初階',sz:[2,3,4],list:pics,k:''},adv:{t:'進階',sz:[5,6],list:adv,k:''},time:{t:'限時',sz:[2,3,4],list:pics,k:'t-'}};
 const LIMIT={2:30,3:60,4:120},KEY='snow-animal-puzzle-v1';
-let got={},sound=true,mode='basic';const N={basic:2,adv:5,time:2};
-try{got=JSON.parse(localStorage.getItem(KEY))||{}}catch(e){}
-const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(got))}catch(e){}};
+let sound=true,mode='basic';const N={basic:2,adv:5,time:2};
+/* ---------- 角色：名字、大頭貼、各自的貼紙，全部存在這台裝置 ---------- */
+const mem={},rd=k=>{try{const v=localStorage.getItem(k);if(v!=null)return JSON.parse(v)}catch(e){}return mem[k]??null};
+const wr=(k,v)=>{mem[k]=v;try{localStorage.setItem(k,JSON.stringify(v));return true}catch(e){return false}};
+const rm=k=>{delete mem[k];try{localStorage.removeItem(k)}catch(e){}};
+const UKEY=KEY+'-users',userKey=id=>KEY+':'+id; /* 舊版沒有角色，貼紙存在 KEY，會交給第一個建立的角色 */
+let US=rd(UKEY)||{cur:null,list:[],old:false},got={};
+const me=()=>US.list.find(u=>u.id===US.cur);
+const loadGot=()=>{got=US.cur&&rd(userKey(US.cur))||{}};loadGot();
+const save=()=>US.cur&&wr(userKey(US.cur),got);
+const oldGot=()=>US.old?{}:rd(KEY)||{},count=o=>Object.keys(o||{}).length;
 const key=(m,p,n)=>MODE[m].k+p.id+n;
 const solved=(m,p)=>MODE[m].sz.some(n=>got[key(m,p,n)]);
 const baseDone=()=>pics.filter(p=>solved('basic',p)).length;
@@ -335,13 +387,79 @@ const say=t=>{if(!sound||!window.speechSynthesis)return;try{speechSynthesis.canc
 const drawSnd=()=>$$('.snd').forEach(b=>{b.classList.toggle('off',!sound);b.setAttribute('aria-pressed',sound);b.innerHTML=`<svg viewBox="0 0 24 24"><path d="M4 9.500v5h4l5 4v-13l-5 4z"/><path d="${sound?'M16.500 9a4 4 0 0 1 0 6M19 6.500a8 8 0 0 1 0 11':'M17 9.500l5 5M22 9.500l-5 5'}"/></svg>`});
 $$('.snd').forEach(b=>b.onclick=()=>{sound=!sound;drawSnd();if(!sound&&window.speechSynthesis)speechSynthesis.cancel();tone(660)});
 
-/* ---------- 選圖 ---------- */
 let G=null,D=null,TM=0;
-const show=id=>{['home','game','book','party'].forEach(k=>$('#'+k).hidden=k!==id);scrollTo(0,0)};
+const face=(x,y,s=1)=>`<g transform="translate(${x} ${y}) scale(${s})">${el(-10,0,3.4,4,'#1b2340')}${el(10,0,3.4,4,'#1b2340')}${el(-8.9,-1.4,1.2,1.2,'#fff')}${el(11.1,-1.4,1.2,1.2,'#fff')}${el(-17,6,4,2.6,'#ff8f9b')}${el(17,6,4,2.6,'#ff8f9b')}${L('M-4 5q4 5 8 0','#1b2340',2.4)}</g>`;
+const leaf=(x,y,r=0,c='#4faf5a')=>`<path d="M0 0Q4-14 20-12Q16 2 0 0Z" transform="translate(${x} ${y}) rotate(${r})" fill="${c}"/>`;
+const FOOD=[
+['apple','蘋果','#d5f0d0',()=>L('M50 30Q50 20 55 14','#7a4b36',4)+leaf(53,24)+P('M50 32Q34 22 23 36Q14 54 27 74Q38 90 50 82Q62 90 73 74Q86 54 77 36Q66 22 50 32Z','#e8434f')+el(33,43,5,9,'#ff8088','transform="rotate(25 33 43)"')+face(50,56)],
+['strawberry','草莓','#ffe3e6',()=>P('M50 90Q18 68 20 42Q24 28 50 30Q76 28 80 42Q82 68 50 90Z','#f0525e')+P('M50 34L30 40L34 27L22 22L40 20L50 10L60 20L78 22L66 27L70 40Z','#4faf5a')+[[32,48],[68,48],[36,70],[64,70],[50,78],[50,43]].map(a=>el(a[0],a[1],1.6,2.6,'#ffe08a')).join('')+face(50,57)],
+['watermelon','西瓜','#fff0c2',()=>P('M10 38H90Q86 84 50 86Q14 84 10 38Z','#3f9d56')+P('M16 38H84Q80 77 50 79Q20 77 16 38Z','#eaf7d0')+P('M21 38H79Q75 72 50 73Q25 72 21 38Z','#f0525e')+[[32,45],[68,45],[42,68],[58,68]].map(a=>el(a[0],a[1],1.8,3,'#1b2340')).join('')+face(50,53)],
+['banana','香蕉','#d8effb',()=>P('M66 10L76 12Q92 56 60 80Q38 94 18 80Q14 74 20 71Q52 68 66 10Z','#ffd34d')+P('M76 12Q92 56 60 80Q38 94 18 80Q58 82 72 36Z','#f5b52a')+P('M64 6H77L76 16L65 14Z','#7a4b36')+face(56,60,.72)],
+['orange','橘子','#dff3d4',()=>el(50,55,34,32,'#ff9a2e')+el(36,40,7,5,'#ffbd70')+el(50,24,4,3,'#7a4b36')+leaf(52,24)+leaf(48,24,-75)+[[28,66],[72,66],[50,80],[40,76],[62,77]].map(a=>el(a[0],a[1],1.3,1.3,'#e57d18')).join('')+face(50,56)],
+['grape','葡萄','#fff3c9',()=>L('M50 24V12L60 9','#7a4b36',4)+leaf(52,20,10)+[[29,38],[50,34],[71,38],[36,57],[64,57],[50,52],[42,74],[58,74],[50,88]].map((a,i)=>el(a[0],a[1],12.5,12.5,i%2?'#8c5fd0':'#7a4cc0')+el(a[0]-4,a[1]-5,3,3,'#b795e8')).join('')+face(50,52)],
+['peach','水蜜桃','#e3f1fb',()=>P('M50 24Q20 18 16 50Q18 78 50 88Q82 78 84 50Q80 18 50 24Z','#ffb0a0')+P('M50 24Q80 18 84 50Q82 78 50 88Q74 60 50 24Z','#ff9488')+leaf(50,24,8)+leaf(50,24,-80,'#6cc276')+face(48,56)],
+['pineapple','鳳梨','#ffe1d6',()=>P('M50 36L26 22L40 20L34 6L48 14L50 2L52 14L66 6L60 20L74 22Z','#3f9d56')+el(50,62,27,30,'#ffc83d')+L('M28 50L58 90M27 66L48 91M40 35L74 78M72 50L42 90M73 66L52 91M60 35L26 78','#eda621',2.2)+el(50,62,19,12,'#ffc83d')+face(50,61,.9)],
+['onigiri','飯糰','#ffd9c7',()=>P('M50 12Q58 12 64 23L86 66Q92 82 76 84H24Q8 82 14 66L36 23Q42 12 50 12Z','#fff')+P('M34 62H66V85H34Z','#29443f')+P('M34 62H40V85H34Z','#3a5b54')+face(50,48)],
+['hotdog','熱狗','#d3f0ea',()=>`<g transform="rotate(-14 50 54)">${P('M14 44Q14 30 30 30H70Q86 30 86 44V54H14Z','#e9a75c')}<rect x="5" y="40" width="90" height="25" rx="12.5" fill="#d9503f"/>${L('M15 47q6-6 11 0t11 0t11 0t11 0t11 0t11 0','#ffd34d',4)}${P('M12 58H88Q88 80 70 80H30Q12 80 12 58Z','#f5bf78')}${face(50,67,.85)}</g>`],
+['burger','漢堡','#d9ecff',()=>P('M14 46Q16 16 50 16Q84 16 86 46Z','#e9a04d')+[[36,27],[50,22],[64,27]].map(a=>el(a[0],a[1],3,1.8,'#fff3d6')).join('')+`<rect x="11" y="56" width="78" height="13" rx="6" fill="#7a4030"/>`+P('M12 52H88L74 63L64 53L52 62L40 53L28 62Z','#ffd34d')+L('M13 50q6 7 12 0t12 0t12 0t12 0t12 0t12 0','#5cb85c',6)+P('M14 69H86Q86 86 70 86H30Q14 86 14 69Z','#e9a04d')+face(50,36,.85)],
+['donut','甜甜圈','#dcf3e4',()=>el(50,52,38,36,'#d9964f')+P('M50 17Q86 18 86 50Q82 60 76 70Q66 66 62 78Q52 74 42 82Q36 72 26 74Q22 62 14 54Q12 18 50 17Z','#ff8fb3')+el(50,40,10,8,'#dcf3e4')+[[26,40,'#fff'],[70,30,'#ffd34d'],[34,26,'#7fd7e8'],[76,50,'#fff'],[22,54,'#ffd34d'],[60,24,'#fff']].map(a=>el(a[0],a[1],3.6,1.700,a[2],`transform="rotate(${a[0]*5} ${a[0]} ${a[1]})"`)).join('')+face(50,61,.9)],
+['icecream','冰淇淋','#e4e0fa',()=>P('M30 52H70L52 95Q50 98 48 95Z','#e9a75c')+L('M36 62L54 84M44 56L60 76M64 62L46 84M56 56L40 76','#c98440',2)+el(50,38,28,26,'#fff1dc')+P('M22 44Q26 60 34 50Q40 62 50 52Q60 62 66 50Q74 60 78 44Q78 30 50 32Q22 30 22 44Z','#fff1dc')+P('M23 34Q28 12 50 12Q72 12 77 34Q68 42 62 32Q54 42 46 32Q36 42 23 34Z','#8a5238')+el(50,10,6,6,'#e8434f')+face(50,45,.85)],
+['pudding','布丁','#d2ecf7',()=>el(50,84,42,7,'#fff')+P('M28 30H72L84 80Q50 90 16 80Z','#ffd873')+P('M28 30Q50 20 72 30L75 44Q68 52 62 43Q54 54 46 43Q36 52 25 44Z','#9a5429')+el(50,27,22,5,'#b56a38')+face(50,62)],
+['sushi','蝦壽司','#fbe7b8',()=>P('M16 58Q16 50 26 50H74Q84 50 84 58V74Q84 84 72 84H28Q16 84 16 74Z','#fff')+P('M8 54Q8 28 42 26Q72 24 80 38L95 30L91 44L96 54L82 52Q50 48 26 60Q10 64 8 54Z','#ff9a6b')+L('M26 32Q22 44 28 56M42 27Q38 40 44 51M58 27Q55 38 60 48','#fff',4.500)+face(50,69,.85)],
+['toast','吐司','#f3dcf0',()=>P('M20 44Q8 38 14 26Q22 14 50 14Q78 14 86 26Q92 38 80 44V78Q80 86 72 86H28Q20 86 20 78Z','#c98440')+P('M26 42Q16 36 21 28Q28 20 50 20Q72 20 79 28Q84 36 74 42V74Q74 80 68 80H32Q26 80 26 74Z','#ffe9c2')+`<rect x="40" y="25" width="20" height="14" rx="4" fill="#ffd34d" transform="rotate(-8 50 32)"/>`+face(50,57)]
+];
+/* 大頭貼：'f:apple' 是貼圖，其他是縮小後的照片 */
+const avatar=a=>{if(a?.startsWith('data:image/'))return `<img src="${a.replace(/["<>&]/g,'')}" alt="">`;const f=FOOD.find(x=>'f:'+x[0]===a)||FOOD[0];return `<svg viewBox="0 0 100 100" aria-hidden="true"><rect width="100" height="100" fill="${f[2]}"/><g transform="translate(50 50) scale(.8) translate(-50 -51)">${f[3]()}</g></svg>`};
+const fillMe=()=>{const u=me();$('#toWho').innerHTML=u?avatar(u.av):'';$('#toWho').setAttribute('aria-label','換人玩'+(u?'，現在是'+u.name:''))};
+let pen=false,ED=null;
+const drawWho=()=>{$('#pen').classList.toggle('on',pen);$('#pen').setAttribute('aria-pressed',pen);$('#who h1').textContent=pen?'要改誰？':'誰要玩？';
+ const box=$('#people');box.innerHTML=US.list.map(u=>`<button data-id="${u.id}"><span class="av">${avatar(u.av)}</span><b></b><small>${star}${count(u.id===US.cur?got:rd(userKey(u.id)))}</small></button>`).join('')+(US.list.length<12?`<button data-id="" id="addUser"><span class="av plus"><svg viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg></span><b>新增角色</b><small></small></button>`:'');
+ US.list.forEach((u,i)=>box.children[i].querySelector('b').textContent=u.name)};
+const star='<svg viewBox="0 0 24 24"><path d="M12 3l2.700 5.600 6.100.8-4.500 4.200 1.200 6.100L12 16.700l-5.500 3 1.200-6.100L3.200 9.400l6.100-.8z" fill="#ffd34d" stroke="#17325c" stroke-width="2" stroke-linejoin="round"/></svg>';
+const who=()=>{pen=false;drawWho();show('who');say('誰要玩呢？')};
+$('#toWho').onclick=who;
+$('#pen').onclick=()=>{pen=!pen;drawWho();tone(520,0,.1)};
+$('#people').onclick=e=>{const b=e.target.closest('button');if(!b)return;const u=US.list.find(x=>x.id===b.dataset.id);
+ if(!u||pen)return edit(u);
+ US.cur=u.id;wr(UKEY,US);loadGot();home();tone(660);tone(880,.1);say(u.name+'，歡迎回來')};
+/* 建立或修改角色 */
+function edit(u,draft){ED={id:u?.id||null,name:u?.name||'',av:u?.av||'f:'+FOOD[Math.random()*FOOD.length|0][0],img:null,...draft};
+ $('#edit h1').textContent=ED.id?'修改角色':'新增角色';$('#uname').value=ED.name;$('#toList').hidden=!US.list.length;$('#msg').textContent='';
+ const n=US.list.length?0:count(oldGot());$('#keep').hidden=!n;$('#keep').textContent=`之前收集的 ${n} 張貼紙會給這個角色`;
+ $('#kill').hidden=!ED.id;$('#sure').hidden=true;
+ $('#foods').innerHTML=FOOD.map(f=>`<button type="button" data-f="${f[0]}" aria-label="${f[1]}">${avatar('f:'+f[0])}</button>`).join('');drawEd();show('edit')}
+const drawEd=()=>{$$('#foods button').forEach(b=>b.setAttribute('aria-pressed',!ED.img&&ED.av==='f:'+b.dataset.f));$('#crop').hidden=!ED.img;
+ if(!ED.img){$('#pv').innerHTML=avatar(ED.av);return}
+ let c=$('#pv canvas');if(!c){$('#pv').innerHTML='<canvas width="256" height="256"></canvas>';c=$('#pv canvas')}
+ const m=ED.img,k=256/Math.min(m.width,m.height)*ED.z,w=m.width*k,h=m.height*k;ED.x=Math.min(0,Math.max(256-w,ED.x));ED.y=Math.min(0,Math.max(256-h,ED.y));
+ const g=c.getContext('2d');g.fillStyle='#fff';g.fillRect(0,0,256,256);g.drawImage(m,ED.x,ED.y,w,h)};
+$('#foods').onclick=e=>{const b=e.target.closest('button');if(!b)return;ED.av='f:'+b.dataset.f;ED.img=null;drawEd();tone(600,0,.1);say(FOOD.find(f=>f[0]===b.dataset.f)[1])};
+$('#photo').onchange=e=>{const f=e.target.files[0];e.target.value='';if(!f)return;const im=new Image(),u=URL.createObjectURL(f),ed=ED;$('#msg').textContent='';
+ im.onerror=()=>{URL.revokeObjectURL(u);$('#msg').textContent='這張照片打不開，換一張試試'};
+ im.onload=()=>{URL.revokeObjectURL(u);if(ED!==ed||!im.width)return;const k=Math.min(1,1200/Math.max(im.width,im.height)),c=document.createElement('canvas');c.width=Math.max(1,im.width*k);c.height=Math.max(1,im.height*k);c.getContext('2d').drawImage(im,0,0,c.width,c.height);
+  const s=256/Math.min(c.width,c.height);ED.img=c;ED.z=1;ED.x=(256-c.width*s)/2;ED.y=(256-c.height*s)/2;$('#zoom').value=1;drawEd()};im.src=u};
+$('#zoom').oninput=e=>{if(!ED?.img)return;const z=+e.target.value,r=z/ED.z;ED.x=128-(128-ED.x)*r;ED.y=128-(128-ED.y)*r;ED.z=z;drawEd()};
+{let p=null;const v=$('#pv');v.onpointerdown=e=>{if(ED?.img){p=[e.clientX,e.clientY];v.setPointerCapture(e.pointerId)}};
+ v.onpointermove=e=>{if(!p||!ED?.img)return;const k=256/v.clientWidth;ED.x+=(e.clientX-p[0])*k;ED.y+=(e.clientY-p[1])*k;p=[e.clientX,e.clientY];drawEd()};v.onpointerup=v.onpointercancel=()=>p=null}
+$('#uname').oninput=e=>{ED.name=e.target.value};
+$('#toList').onclick=()=>{ED=null;who()};
+const draftAv=()=>ED.img?$('#pv canvas').toDataURL('image/jpeg',.85):ED.av;
+$('#edit form').onsubmit=e=>{e.preventDefault();if(!ED)return;const av=draftAv(),name=ED.name.trim().slice(0,10)||(FOOD.find(f=>'f:'+f[0]===av)||[0,'小朋友'])[1];
+ const next=JSON.parse(JSON.stringify(US));let id=ED.id;const fresh=!id;
+ if(fresh){id=Date.now().toString(36)+(Math.random()*1296|0).toString(36);if(!US.list.length&&count(oldGot())){wr(userKey(id),oldGot())}next.old=true;next.list.push({id,name,av});next.cur=id}else Object.assign(next.list.find(u=>u.id===id),{name,av});
+ if(!wr(UKEY,next)&&av.startsWith('data:')){mem[UKEY]=US;$('#msg').textContent='這台裝置存不下這張照片，請改選貼圖';return}
+ US=next;ED=null;loadGot();$('#uname').blur();tone(660);tone(880,.1);
+ if(fresh){home();say(`${name}，你好！選一張圖片來拼吧`)}else who()};
+$('#kill').onclick=()=>{const u=US.list.find(x=>x.id===ED.id);$('#sure p').textContent=`要刪除「${u.name}」嗎？${count(rd(userKey(u.id)))} 張貼紙會一起刪除，不能復原。`;$('#sure').hidden=false;$('#kill').hidden=true;$('#sure').scrollIntoView({block:'nearest'})};
+$('#no').onclick=()=>{$('#sure').hidden=true;$('#kill').hidden=false};
+$('#yes').onclick=()=>{const id=ED.id;rm(userKey(id));US.list=US.list.filter(u=>u.id!==id);if(US.cur===id){US.cur=null;loadGot()}wr(UKEY,US);ED=null;US.list.length?who():edit()};
+
+/* ---------- 選圖 ---------- */
+const show=id=>{['home','game','book','party','who','edit'].forEach(k=>$('#'+k).hidden=k!==id);scrollTo(0,0)};
 const lock='<g transform="translate(200 205)"><circle r="78" fill="#fff"/><path d="M-20-8V-26a20 20 0 0 1 40 0V-8" fill="none" stroke="#4a9fd0" stroke-width="11"/><rect x="-34" y="-10" width="68" height="50" rx="11" fill="#4a9fd0"/><circle cy="13" r="7" fill="#fff"/></g>';
 const gift=on=>`<rect width="400" height="400" fill="${on?'#ffd34d':'#a9d8f0'}"/>${dots(24,400,'#fff',3,5)}<g ${on?'':'opacity=".55"'}><rect x="100" y="190" width="200" height="140" rx="12" fill="#e8434f"/><rect x="84" y="150" width="232" height="54" rx="12" fill="#ff6f7d"/><rect x="180" y="150" width="40" height="180" fill="#fff3b0"/><path d="M200 150Q120 140 128 94Q170 70 200 150Q230 70 272 94Q280 140 200 150Z" fill="none" stroke="#fff3b0" stroke-width="18" stroke-linejoin="round"/></g>`;
 const IC={basic:'<path d="M4 8h5a2.700 2.700 0 1 1 5 0h6v5a2.700 2.700 0 1 0 0 5v3H4z"/>',adv:'<path d="M8.500 9a3.600 3.600 0 1 1 5.400 3.200c-1.300.7-1.900 1.500-1.900 3M12 19.300v.2"/>',time:'<circle cx="12" cy="13.500" r="8"/><path d="M12 9v4.500l3 2M9.500 2.500h5"/>'};
-const drawHome=()=>{const M=MODE[mode],n=N[mode],b=baseDone();
+const drawHome=()=>{fillMe();const M=MODE[mode],n=N[mode],b=baseDone();
  $('#modes').innerHTML=Object.keys(MODE).map(m=>`<button id="mode-${m}" data-m="${m}" aria-pressed="${m===mode}"><svg viewBox="0 0 24 24">${IC[m]}</svg>${MODE[m].t}</button>`).join('');
  $('#sizes').innerHTML=M.sz.map(n=>`<button id="size${n}" data-n="${n}" aria-pressed="${n===N[mode]}" aria-label="${n}乘${n}，${n*n}片"><svg viewBox="0 0 48 48">${Array.from({length:n*n},(_,i)=>{const s=48/n,g=n>4?1:1.5;return `<rect x="${i%n*s+g}" y="${(i/n|0)*s+g}" width="${s-g*2}" height="${s-g*2}" rx="${n>4?2:3}" fill="${(i%n+(i/n|0))%2?'#fff':'#e8434f'}"/>`}).join('')}</svg>${n*n} 片${mode==='time'?`<small>${LIMIT[n]} 秒</small>`:''}</button>`).join('');
  const need=mode==='adv'&&b<pics.length;$('#road').hidden=!need;
@@ -360,7 +478,7 @@ $('#cards').onclick=e=>{const b=e.target.closest('button');if(!b)return;
 const home=()=>{clearInterval(TM);if(window.speechSynthesis)speechSynthesis.cancel();G=D=null;$('#win').hidden=$('#three').hidden=true;drawHome();show('home')};
 $$('.home').forEach(b=>b.onclick=home);
 $('#toBook').onclick=()=>{let c=0,t=0;$('#album').innerHTML=Object.entries(MODE).map(([m,M])=>{const cell=M.list.flatMap(p=>M.sz.map(n=>{const on=got[key(m,p,n)];t++;if(on)c++;const nm=on||m!=='adv'?p.name:'神秘剪影';return `<svg viewBox="-60 -60 120 120" role="img" aria-label="${nm} ${n*n}片${on?'':'，還沒拿到'}">${sticker(m,p,n,on)}</svg>`})).join('');return `<section class="${m}"><h3>${M.t}</h3><div>${cell}</div></section>`}).join('');
- $('#count').textContent=c+' / '+t;show('book');say(c?`你有${c}張貼紙`:'拼好拼圖，就可以拿到貼紙喔')};
+ $('#book h2').textContent=(me()?me().name+'的':'')+'貼紙簿';$('#count').textContent=c+' / '+t;show('book');say(c?`你有${c}張貼紙`:'拼好拼圖，就可以拿到貼紙喔')};
 
 /* ---------- 遊戲 ---------- */
 const stage=$('#stage'),rnd=()=>Math.random()<.5?1:-1;
@@ -422,7 +540,7 @@ function win(){const {p,n,mode:m}=G,g=G,k=key(m,p,n),fresh=!got[k],o0=openCount(
  if(big)result(true,t+'超級獎品打開了！','打開超級獎品',party);
  else if(opened&&!A)result(true,t+'神秘拼圖打開了！','去看神秘拼圖',()=>{mode='adv';home();say('神秘拼圖打開了，猜猜我是誰？')});
  else result(true,t+(opened?'下一張打開了！':''),'下一張',()=>{start(nx(),n,m);intro()});
- t=$('#win p').textContent;[523,659,784,1047].forEach((f,i)=>tone(f,(A?1.3:0)+i*.13,.35));setTimeout(()=>{if(G===g)say((A?'':p.name+'，')+t)},A?1300:600)}
+ t=$('#win p').textContent;[523,659,784,1047].forEach((f,i)=>tone(f,(A?1.3:0)+i*.13,.35));setTimeout(()=>{if(G===g)say((me()?me().name+'，':'')+(A?'':p.name+'，')+t)},A?1300:600)}
 function lose(){clearInterval(TM);const g=G;g.over=true;D=null;$('#win .pic').innerHTML=`<g opacity=".45">${use(g.p)}</g><g transform="translate(200 200) scale(7)">${clockIcon}</g>`;
  result(false,`時間到！拼好了 ${g.done.length} 片，再試一次吧`,'再試一次',()=>start(g.p,g.n,'time'));tone(392,0,.3);tone(330,.25,.45);say('時間到，差一點點，再試一次吧')}
 $('#next').onclick=()=>nextDo&&nextDo();
@@ -440,15 +558,15 @@ $('#dance').onclick=e=>{const g=e.target.closest('.hop');if(!g)return;g.classLis
 
 let rt;addEventListener('resize',()=>{clearTimeout(rt);rt=setTimeout(()=>{if(G&&!D&&!$('#game').hidden)draw()},150)});
 const hot=window.claude?.hot;
-hot?.snapshot?.(()=>({v:2,N:{...N},mode,sound,g:G&&!G.over&&G.mode!=='time'?{id:G.p.id,n:G.n,mode:G.mode,h:G.h,v:G.v,tray:G.tray,queue:G.queue,done:G.done}:null}));
-const boot=d=>{if(d?.sound===false)sound=false;if(d?.v===2){Object.assign(N,d.N);mode=d.mode}drawSnd();drawHome();raster(0);if(d?.v===2&&d.g){const {id,...g}=d.g;start(byId(id),g.n,g.mode,g)}};
+hot?.snapshot?.(()=>({v:2,N:{...N},mode,sound,ed:ED&&{id:ED.id,name:ED.name,av:draftAv()},g:G&&!G.over&&G.mode!=='time'?{id:G.p.id,n:G.n,mode:G.mode,h:G.h,v:G.v,tray:G.tray,queue:G.queue,done:G.done}:null}));
+const boot=d=>{if(d?.sound===false)sound=false;if(d?.v===2){Object.assign(N,d.N);mode=d.mode}drawSnd();drawHome();raster(0);if(d?.ed&&(!d.ed.id||US.list.some(u=>u.id===d.ed.id)))edit(US.list.find(u=>u.id===d.ed.id),d.ed);else if(!US.list.length)edit();else if(!me()||(US.list.length>1&&d?.v!==2))who();else if(d?.v===2&&d.g){const {id,...g}=d.g;start(byId(id),g.n,g.mode,g)}};
 hot?.ready?hot.ready(boot):boot(hot?.data||{});
 }
 </script>
 <script>
 /* 離線外殼：下載遊戲到手機、顯示進度、告訴大人現在能不能離線。遊戲本身不知道有這一段。 */
 {
-const V='7f909261',FILES={"index.html": 58540, "huninn.woff2": 60176, "manifest.webmanifest": 337, "icon-180.png": 16900, "icon-512.png": 55377},NAME='snow-puzzle-'+V,WAIT=20000;/* FILES：檔名 → 大小 */
+const V='694c226e',FILES={"index.html": 74773, "huninn.woff2": 74324, "manifest.webmanifest": 337, "icon-180.png": 16900, "icon-512.png": 55377},NAME='snow-puzzle-'+V,WAIT=20000;/* FILES：檔名 → 大小 */
 const bar=document.getElementById('net'),app=navigator.standalone===true||matchMedia('(display-mode: standalone)').matches,sw=navigator.serviceWorker;
 const el=(t,p)=>Object.assign(document.createElement(t),p);
 const show=(t,b,f)=>{bar.hidden=false;bar.replaceChildren(el('span',{textContent:t}));if(b)bar.append(el('button',{textContent:b,onclick:f}))};

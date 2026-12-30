@@ -29,16 +29,19 @@ with sync_playwright() as p:
     b=p.chromium.launch();x=b.new_page();os.rename(site+'/huninn.woff2',site+'/x');x.goto(url);bar(x,'下載失敗');os.rename(site+'/x',site+'/huninn.woff2');x.click('#net button');bar(x,'下載好了');print('缺檔 → 重試成功');b.close()
     g.close();s.shutdown();s.server_close();ctx.set_offline(True)
     g=page();assert g.evaluate("document.fonts.load('20px Huninn','冰').then(f=>f.length)")==1,'字型沒載入'
+    g.fill('#uname','小安');g.click('#foods [data-f=onigiri]');g.click('#ok')
     for i in 'penguin bear fox whale owl seal'.split():
         g.click('#card-'+i);solve(g,2)
         if i!='seal':g.click('#win .home')
     g.click('#next');g.click('#card-walrus');g.wait_for_timeout(300);snap(g,'off2');print('進階：',solve(g,5));g.click('#win .home')
     g.click('#mode-time');g.click('#card-fox');g.wait_for_timeout(3000);print('限時：',solve(g,2));g.close()
-    g=page();g.click('#toBook');assert g.inner_text('#count')=='8 / 46',g.inner_text('#count');print('斷網重開，貼紙保留 8 張');g.close()
+    g=page();g.click('#toBook');assert g.inner_text('#count')=='8 / 46',g.inner_text('#count');print('斷網重開，貼紙保留 8 張')
+    g.click('#book .home');g.click('#toWho');g.click('#addUser');g.fill('#uname','小美');g.click('#ok');g.click('#toBook');assert g.inner_text('#count')=='0 / 46';print('新角色從 0 張開始');g.close()
+    g=page();g.click('#people button:nth-child(1)');g.click('#toBook');assert g.inner_text('#count')=='8 / 46';print('換回第一個角色，貼紙還在');g.close()
     old=open('ios-offline/sw.js').read().split('snow-puzzle-')[1][:8]
     for f in('index.html','sw.js'):
         t=open(f'{site}/{f}').read();assert old in t;open(f'{site}/{f}','w').write(t.replace(old,'newver01'))
-    ctx.set_offline(False);s=serve(port);g=page();bar(g,'有新版本');g.click('#net button');bar(g,'下載好了')
+    ctx.set_offline(False);s=serve(port);g=page();bar(g,'有新版本');g.click('#net button');bar(g,'下載好了');g.click('#people button:nth-child(1)')
     assert g.evaluate("caches.keys().then(k=>k.join())")=='snow-puzzle-newver01';g.click('#toBook');assert g.inner_text('#count')=='8 / 46';print('更新正常，貼紙還在')
     # 模擬從主畫面打開（沒有下載列）
     g.evaluate("document.getElementById('net').hidden=true;document.querySelector('#book .home').click()");snap(g,'off3')

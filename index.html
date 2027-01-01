@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <title>冰雪動物拼圖</title>
-<meta name="claude:search" content="A children's jigsaw puzzle game in Traditional Chinese with eleven original illustrated snow animals and three modes: basic (2x2 to 4x4), advanced mystery silhouettes (5x5 and 6x6) that unlock one by one, and a timed challenge. The player drags pieces into place, collects stickers in a sticker book, can switch between player characters that each have a name, an avatar and their own stickers, and unlocks a final aurora party. Bright sky-blue winter look with spoken prompts. Also known as: 拼圖遊戲, jigsaw, kids puzzle.">
+<meta name="claude:search" content="A children's jigsaw puzzle game in Traditional Chinese with twenty-two original illustrated snow animals and three modes: basic (2x2 to 4x4), advanced mystery silhouettes (5x5 and 6x6) that unlock one by one, and a timed challenge. The player drags pieces into place, collects stickers in a sticker book, can switch between player characters that each have a name, an avatar and their own stickers, and unlocks a final aurora party. Bright sky-blue winter look with spoken prompts. Also known as: 拼圖遊戲, jigsaw, kids puzzle.">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Huninn&display=swap">
 <style>
@@ -39,9 +39,10 @@ h1,h2{font-size:clamp(28px,7vw,46px);line-height:1.1;margin:0;font-weight:400}
 #modes button{min-height:52px;border-radius:26px;display:flex;align-items:center;justify-content:center;gap:5px;font-size:20px;color:#fff}
 #modes button[aria-pressed=true]{background:#fff;color:var(--ink)}
 #modes svg{width:26px;height:26px;fill:none;stroke:currentColor;stroke-width:2.4;stroke-linecap:round;stroke-linejoin:round}
-#road{margin:0 16px 20px;text-align:center}
-#road div{display:flex;justify-content:center;gap:8px;margin-bottom:8px}
-#road svg{width:min(48px,13vw)}#road .no{opacity:.4}
+.road{grid-column:1/-1;text-align:center}
+#cards h2{grid-column:1/-1;font-size:26px;margin:4px 2px -6px}#cards h2~h2{margin-top:18px}
+.road div{display:flex;justify-content:center;gap:8px;margin-bottom:8px}
+.road svg{width:min(48px,13vw)}.road .no{opacity:.4}
 #cards .shut{background:#d7eefa;box-shadow:none}
 #sizes svg{width:50px;height:50px}
 #cards{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px;padding:0 16px}
@@ -60,7 +61,6 @@ h1,h2{font-size:clamp(28px,7vw,46px);line-height:1.1;margin:0;font-weight:400}
     <button class="round" id="toBook" aria-label="貼紙簿"><svg viewBox="0 0 24 24"><path d="M12 3l2.7 5.6 6.1.8-4.5 4.2 1.2 6.1L12 16.7l-5.5 3 1.2-6.1L3.200 9.400l6.100-.8z" fill="#ffd34d"/></svg></button></div>
   <div id="modes" role="group" aria-label="遊戲模式"></div>
   <div id="sizes" role="group" aria-label="拼圖大小"></div>
-  <p id="road" hidden></p>
   <div id="cards"></div>
 </main>
 
@@ -311,8 +311,102 @@ const adv=[
  +P('M124 212Q190 246 256 212L258 236Q190 270 122 236Z','#2f6fe0')+P('M220 236L232 292L206 294L202 246Z','#2456b8')+L('M208 284l20-2','#fff',5),
  top:()=>gem(24,398,.7,'#ffd98a','#f0a52e')+gem(380,400,.75,'#ffb3d1','#d6457f')+dots(18,400,'#fff',9)}
 ];
+const leaf=(x,y,r=0,c='#4faf5a')=>`<path d="M0 0Q4-14 20-12Q16 2 0 0Z" transform="translate(${x} ${y}) rotate(${r})" fill="${c}"/>`;
+/* ---------- 第二集：初階六張（bg 背景、fg 主角、top 前景） ---------- */
+const mush=(x,y,s,c)=>`<g transform="translate(${x} ${y}) scale(${s})">${P('M-10 0Q-7-22-9-34H9Q7-22 10 0Z','#fff1dc')}${P('M-32-30Q-28-64 0-64Q28-64 32-30Q0-20-32-30Z',c)}${el(-13,-44,5,4,'#fff')}${el(10,-50,6,5,'#fff')}${el(18,-36,4,3,'#fff')}</g>`;
+const fish=(x,y,s,c)=>`<g transform="translate(${x} ${y}) scale(${s})">${P('M-24 0Q0-24 26 0Q0 24-24 0ZM18 0L40-15V15Z',c)}${eye(-10,-2,4)}</g>`;
+const pics2=[
+{id:'husky',name:'坐雪橇的哈士奇',f:[200,165,100],
+ bg:()=>grad('i1','#38b2b0','#bfeccf','#fdf3c8')+sky('i1')+el(322,76,38,38,'#fffbe0')+el(74,58,42,14,'#fff')+el(98,48,24,16,'#fff')+P('M0 214L66 116L128 186L214 96L290 196L346 136L400 196V280H0Z','#5fa3ad')+P('M66 116L88 143L68 154L46 144ZM214 96L240 128L216 142L190 126ZM346 136L368 160L346 170L328 156Z','#fff')
+ +P('M0 250Q140 206 400 262V400H0Z','#fff')+pine(36,262,1.100)+pine(84,246,.65)+pine(366,270,1.150)+pine(318,254,.65)+P('M0 336Q180 306 400 344V400H0Z','#d9eef2')+L('M0 384Q120 372 400 388','#a9cdd6',6)+flag(44,344,'#8c5fd0')+flag(360,346,'#ffb13d'),
+ fg:()=>P('M262 300Q330 296 330 236Q328 204 296 206Q312 236 286 256Q268 268 250 266Z','#56678f')+P('M296 206Q328 204 330 236Q316 222 300 226Z','#fff')+P('M132 342Q120 226 200 212Q280 226 268 342Z','#56678f')+P('M164 342Q156 256 200 242Q244 256 236 342Z','#fff')+el(170,338,26,15,'#fff')+el(230,338,26,15,'#fff')
+ +P('M124 142L122 60L176 104ZM276 142L278 60L224 104Z','#43527a')+P('M135 120L134 82L162 106ZM265 120L266 82L238 106Z','#ffb3bb')+P('M200 88Q272 88 282 158Q268 228 200 230Q132 228 118 158Q128 88 200 88Z','#56678f')
+ +P('M200 142Q186 116 160 124Q128 136 130 172Q146 226 200 228Q254 226 270 172Q272 136 240 124Q214 116 200 142Z','#fff')+el(168,128,10,6,'#fff')+el(232,128,10,6,'#fff')+eye(168,162,10)+eye(232,162,10)+el(200,184,13,9,'#1b2340')+L('M200 192v8M188 202q12 11 24 0','#1b2340',4)+P('M192 207h16q0 18-8 18t-8-18Z','#ff7f8c')+cheek(146,186,11)+cheek(254,186,11)
+ +P('M136 220Q200 250 264 220L268 244Q200 276 132 244Z','#ffb13d')+el(200,258,12,12,'#ffd34d')+L('M193 260h14','#a86a12',3),
+ top:()=>P('M76 316H324Q334 316 332 328L324 352H84L68 328Q66 316 76 316Z','#e8434f')+L('M88 334H318','#ffd34d',7)+L('M108 352V372M290 352V372M60 372H330Q356 372 356 346','#8a4630',9)+dots(18,400,'#fff',3)},
+{id:'panda',name:'丟雪球的熊貓',f:[195,160,100],
+ bg:()=>grad('i2','#ff9fb8','#ffd9c9','#fff4dc')+sky('i2')+el(70,80,38,38,'#fff6d6')+P('M0 232Q90 168 190 220T400 188V300H0Z','#f2b3c4')+P('M0 250Q160 214 400 244V400H0Z','#c9dcf3')
+ +[[24,10],[52,40],[346,30],[376,0]].map(([x,y])=>L(`M${x} 262V${y}`,'#5aa469',13)+L(`M${x-6} ${y+60}h12M${x-6} ${y+120}h12M${x-6} ${y+180}h12`,'#3f8150',4)).join('')+leaf(52,70,20,'#5aa469')+leaf(30,130,-150,'#5aa469')+leaf(346,90,-150,'#5aa469')+leaf(376,150,-160,'#5aa469')+leaf(346,170,-140,'#5aa469')+el(52,40,11,6,'#fff')+el(346,30,11,6,'#fff')
+ +P('M0 346Q200 316 400 346V400H0Z','#b3cbea'),
+ fg:()=>P('M118 238Q66 220 56 168Q78 152 94 168Q108 204 142 214Z','#2b3152')+P('M270 236Q312 246 318 288Q300 308 280 292Q272 268 252 262Z','#2b3152')+P('M116 352Q96 226 196 216Q296 226 276 352Z','#fff')+P('M112 262Q118 222 196 216Q274 222 280 262Q196 292 112 262Z','#2b3152')
+ +el(140,346,36,24,'#2b3152')+el(252,346,36,24,'#2b3152')+el(140,350,16,10,'#6b7399')+el(252,350,16,10,'#6b7399')+el(122,86,28,28,'#2b3152')+el(268,86,28,28,'#2b3152')+el(195,148,92,76,'#fff')
+ +P('M170 132Q146 120 134 144Q126 172 148 176Q174 168 170 132ZM220 132Q244 120 256 144Q264 172 242 176Q216 168 220 132Z','#2b3152')+eye(154,150,9)+eye(236,150,9)+el(154,150,11,12,'none','stroke="#fff" stroke-width="2.5"')+el(236,150,11,12,'none','stroke="#fff" stroke-width="2.5"')
+ +el(195,172,12,8,'#1b2340')+L('M195 178v7M183 187q12 11 24 0','#1b2340',4)+cheek(128,188,12)+cheek(262,188,12)+P('M124 214Q196 244 266 214L270 236Q196 268 120 236Z','#2f8fe0')+P('M224 240L240 290L214 294L204 246Z','#1f6cb4')+L('M216 282l20-4','#fff',5)+el(72,148,24,24,'#f2f8fd')+el(66,142,9,7,'#fff'),
+ top:()=>[[310,372,26],[352,380,24],[332,344,22],[36,378,26]].map(([x,y,r])=>el(x,y,r,r,'#fff')+el(x+4,y+6,r*.72,r*.66,'#dcebf7')).join('')+dots(20,400,'#fff',6)},
+{id:'squirrel',name:'抱松果的松鼠',f:[200,190,110],
+ bg:()=>grad('i3','#2f6fc4','#9fd4f5','#eaf8ff')+sky('i3')+el(330,60,40,14,'#fff')+el(306,50,24,16,'#fff')+P('M0 220Q100 160 210 206T400 176V300H0Z','#8fc3e6')+pine(44,266,1.400,'#2c7a78')+pine(104,250,.8,'#3d918c')+pine(354,262,1.500,'#2c7a78')+pine(296,246,.8,'#3d918c')+P('M0 258Q180 226 400 256V400H0Z','#fff')
+ +`<rect x="36" y="322" width="330" height="56" rx="28" fill="#8a5636"/>`+el(360,350,20,28,'#e0b07c')+el(360,350,11,16,'none','stroke="#b57f4c" stroke-width="4"')+L('M80 352H200M240 360H310M120 366H180','#6b3f2a',4)+P('M34 334Q60 306 120 318Q200 306 260 318Q330 308 352 324Q300 336 260 332Q200 342 150 332Q90 344 34 334Z','#fff'),
+ fg:()=>P('M232 326Q348 330 348 220Q344 110 252 104Q210 106 214 140Q262 138 268 190Q268 240 226 262Z','#d9682e')+P('M252 104Q344 110 348 220Q336 150 268 138Q240 132 214 140Q210 106 252 104Z','#f0925a')+P('M128 328Q112 226 182 214Q252 226 242 328Z','#d9682e')+P('M152 328Q146 254 184 244Q222 254 218 328Z','#fff0dc')+el(154,326,26,13,'#b95222')+el(218,326,26,13,'#b95222')
+ +P('M118 118Q110 62 124 52Q150 66 156 104ZM242 118Q250 62 236 52Q210 66 204 104Z','#b95222')+el(180,158,74,64,'#d9682e')+P('M180 220Q118 216 116 176Q140 152 180 178Q220 152 244 176Q242 216 180 220Z','#fff0dc')+eye(150,154,11)+eye(210,154,11)+el(180,176,9,6,'#4a2a1c')+L('M180 181v6','#1b2340',4)+`<rect x="173" y="188" width="14" height="11" rx="3" fill="#fff" stroke="#1b2340" stroke-width="2"/>`+cheek(130,180,12)+cheek(230,180,12)
+ +P('M182 226Q216 244 210 276Q200 304 182 310Q164 304 154 276Q148 244 182 226Z','#8a5636')+L('M160 256q11 10 22 0t22 0M156 274q13 10 26 0t26 0M164 292q9 8 18 0t18 0','#c98d58',5)+el(146,272,17,13,'#d9682e')+el(218,272,17,13,'#d9682e')
+ +P('M122 118Q130 86 180 84Q230 86 238 118Q180 96 122 118Z','#3fa35a')+L('M120 120Q180 96 240 120','#fff',11)+el(180,80,12,12,'#fff'),
+ top:()=>[[66,386],[330,392]].map(([x,y])=>el(x,y,13,11,'#c98d58')+P(`M${x-14} ${y-3}Q${x} ${y-20} ${x+14} ${y-3}Z`,'#8a5636')).join('')+dots(22,400,'#fff',5)},
+{id:'hedgehog',name:'撐傘的小刺蝟',f:[190,225,105],
+ bg:()=>grad('i4','#1f5f78','#4fa3a0','#cdeccb')+sky('i4')+P('M0 236Q110 176 220 224T400 196V300H0Z','#3d8788')+pine(354,262,1.300,'#1c5a5c')+pine(300,246,.7,'#2b7071')+pine(24,256,.9,'#1c5a5c')+P('M0 272Q180 238 400 270V400H0Z','#f4fbf6')+P('M0 346Q200 320 400 350V400H0Z','#d5ebe2')+dots(34,230,'#fff',3,2.600),
+ fg:()=>L('M270 288V92','#8a5636',8)+P('M150 128Q158 38 262 30Q366 38 374 128Q356 112 337 128Q318 112 300 128Q281 112 262 128Q243 112 224 128Q206 112 187 128Q168 112 150 128Z','#e8434f')+P('M262 30Q366 38 374 128Q356 112 337 128Q330 60 262 30Z','#c42f3d')+el(200,84,12,12,'#fff')+el(262,70,14,14,'#fff')+el(320,92,11,12,'#ffd9dc')+el(240,106,8,7,'#fff')+el(262,26,7,8,'#8a5636')
+ +`<polygon points="${Array.from({length:44},(_,i)=>{const t=i/44*Math.PI*2,r=i%2?98:80;return (168+Math.cos(t)*r).toFixed(0)+','+(256+Math.sin(t)*r*.92).toFixed(0)}).join(' ')}" fill="#7a5240"/>`+el(168,256,80,74,'#8f6650')+L('M110 204l8 10M140 188l5 12M178 184l2 13M212 196l-6 11M100 236l11 6','#6a4434',5)
+ +P('M168 206Q232 206 238 264Q232 332 168 334Q104 332 98 264Q104 206 168 206Z','#ffe3bf')+P('M168 206Q140 232 112 228Q130 204 168 206ZM168 206Q196 232 224 228Q206 204 168 206Z','#8f6650')+eye(142,256,10)+eye(194,256,10)+el(168,274,11,9,'#1b2340')+L('M156 288q12 11 24 0','#1b2340',4)+cheek(120,278,12)+cheek(216,278,12)+el(254,284,22,15,'#ffe3bf')+el(102,302,15,12,'#ffe3bf')+el(140,340,22,11,'#c98d6a')+el(196,340,22,11,'#c98d6a'),
+ top:()=>mush(44,372,1.050,'#ff8a3d')+mush(84,384,.6,'#e8434f')+mush(334,378,1.150,'#8c5fd0')+mush(376,386,.65,'#ff8a3d')+dots(12,400,'#fff',8)},
+{id:'cat',name:'喝熱可可的小貓',f:[200,190,105],
+ bg:()=>grad('i5','#20336f','#5b74bf')+`<rect width="400" height="400" fill="#f0a868"/>`+L('M0 40H400M0 104H400M0 168H400M0 232H400','#e2924f',5)+`<rect x="44" y="24" width="312" height="212" rx="14" fill="#8a4630"/><rect x="58" y="38" width="284" height="184" fill="url(#i5)"/>`+el(104,82,24,24,'#fff3c4')+P('M58 190Q140 150 220 182T342 168V222H58Z','#e6f2fc')+pine(92,196,.55)+pine(310,190,.65)+[[150,60],[190,90],[240,58],[290,96],[320,62],[72,126],[262,130],[140,124]].map(a=>el(a[0],a[1],4,4,'#fff')).join('')+L('M200 38V222M58 128H342','#8a4630',9)
+ +P('M0 0H64Q58 120 18 236H0ZM400 0H336Q342 120 382 236H400Z','#2bb3a3')+L('M22 0Q24 110 6 220M378 0Q376 110 394 220','#1f8f83',6)+`<rect x="34" y="228" width="332" height="18" rx="7" fill="#a8583a"/>`,
+ fg:()=>P('M272 330Q340 326 346 262Q346 236 326 238Q316 242 320 262Q316 292 262 292Z','#ffb45c')+P('M120 352Q108 236 200 224Q292 236 280 352Z','#ffb45c')+P('M116 112L112 44L170 84ZM284 112L288 44L230 84Z','#ffb45c')+P('M126 98L124 64L154 86ZM274 98L276 64L246 86Z','#ff9fa8')+P('M200 76Q280 76 290 150Q278 220 200 222Q122 220 110 150Q120 76 200 76Z','#ffb45c')
+ +L('M200 80V106M176 84L180 106M224 84L220 106M116 152L138 156M120 176L140 174M284 152L262 156M280 176L260 174','#e0853a',8)+el(200,182,40,28,'#fff6e6')+eye(160,150,11)+eye(240,150,11)+P('M190 168H210L200 179Z','#ff7f8c')+L('M200 179v5M186 188q7 9 14-3q7 12 14 3','#1b2340',4)+cheek(138,180,12)+cheek(262,180,12)+L('M152 184L112 180M152 194L116 200M248 184L288 180M248 194L284 200','#fff6e6',3)
+ +P('M122 214Q200 246 278 214L286 242Q200 276 114 242Z','#8c5fd0')+L('M150 226L146 250M200 234V260M250 226L254 250','#ffd34d',5)
+ +`<rect x="160" y="268" width="80" height="66" rx="14" fill="#e8434f"/>`+L('M240 284Q264 284 262 304Q260 320 238 318','#e8434f',10)+el(200,270,40,11,'#6b3a2a')+el(186,266,11,8,'#fff')+el(208,264,12,8,'#fff')+P('M200 318q-18-12-14-22q6-9 14 1q8-10 14-1q4 10-14 22Z','#fff')+el(152,306,18,15,'#fff6e6')+el(248,312,16,14,'#fff6e6'),
+ top:()=>L('M184 250q-9-11 0-20M214 250q-9-11 0-20','#fff',5)+P('M0 336H400V400H0Z','#b5633f')+P('M0 336H400V350H0Z','#d07f55')+L('M0 376H400','#9a5032',4)+el(70,362,46,13,'#fff')+el(56,350,18,14,'#c98440')+el(84,350,18,14,'#c98440')+[[50,346],[60,354],[80,346],[90,354]].map(a=>el(a[0],a[1],3,3,'#5c3220')).join('')+el(330,362,34,18,'#3fa35a')+el(330,362,20,9,'#7cc98b')+L('M364 362Q384 352 392 376','#3fa35a',5)},
+{id:'otter',name:'抱貝殼的水獺',f:[200,185,110],
+ bg:()=>grad('i6','#ffb24d','#ffe2a0','#fff8dd')+sky('i6')+el(200,190,92,92,'#fffbe3')+el(56,60,40,13,'#fff')+el(80,50,24,16,'#fff')+el(348,90,36,12,'#fff')+P('M0 238L30 140L70 176L104 120L142 238Z','#fff')+P('M104 120L112 238H142ZM30 140L38 238H64L50 158Z','#bfe3ee')+P('M268 238L306 150L336 180L366 128L400 190V238Z','#fff')+P('M366 128L374 238H400V190ZM306 150L314 238H332L322 166Z','#bfe3ee')
+ +P('M0 236Q50 224 100 236T200 236T300 236T400 236V400H0Z','#35a9b8')+L('M20 262q20-10 40 0M330 258q20-10 40 0M90 280q16-8 32 0','#a6e6ea',5),
+ fg:()=>P('M108 350Q96 232 200 218Q304 232 292 350Z','#8a5a44')+P('M144 350Q138 256 200 244Q262 256 256 350Z','#d9ae8c')+el(118,104,21,20,'#8a5a44')+el(282,104,21,20,'#8a5a44')+el(118,106,10,10,'#5f3b2c')+el(282,106,10,10,'#5f3b2c')+P('M200 74Q286 74 292 150Q284 228 200 230Q116 228 108 150Q114 74 200 74Z','#8a5a44')+P('M200 138Q262 126 276 172Q262 226 200 228Q138 226 124 172Q138 126 200 138Z','#e9c6a6')
+ +eye(158,140,11)+eye(242,140,11)+P('M182 158Q200 148 218 158Q214 176 200 178Q186 176 182 158Z','#3a2530')+L('M200 178v7M184 190q8 10 16-1q8 11 16 1','#1b2340',4)+cheek(138,172,12)+cheek(262,172,12)+el(170,184,2.500,2.500,'#8a5a44')+el(162,194,2.500,2.500,'#8a5a44')+el(230,184,2.500,2.500,'#8a5a44')+el(238,194,2.500,2.500,'#8a5a44')
+ +P('M200 318Q146 306 148 268Q158 236 200 238Q242 236 252 268Q254 306 200 318Z','#ff9fb5')+L('M200 314V244M200 314L172 248M200 314L228 248M200 314L154 268M200 314L246 268','#ffd9e2',5)+P('M180 310H220L212 326H188Z','#f07d99')+el(146,286,21,15,'#714632','transform="rotate(25 146 286)"')+el(254,286,21,15,'#714632','transform="rotate(-25 254 286)"'),
+ top:()=>P('M0 334Q40 316 80 332T160 332T240 332T320 332T400 332V400H0Z','#2490a3')+L('M0 334Q40 316 80 332T160 332T240 332T320 332T400 332','#c8f1f1',7)+fish(60,372,.75,'#ffd34d')+fish(330,378,.8,'#ff7f6b')+P('M196 364l6 12 13 1-10 9 3 13-12-7-12 7 3-13-10-9 13-1Z','#ffb13d')}
+];
+/* ---------- 第二集：進階五張 ---------- */
+const birch=(x,w=20)=>`<rect x="${x-w/2}" y="0" width="${w}" height="290" fill="#fff6ea"/>`+[30,86,128,190,236].map((y,i)=>L(`M${x-w/2+2} ${y}h${w*(i%2?.4:.6)}`,'#6b4a4a',5)).join('');
+const adv2=[
+{id:'moose',name:'掛鈴鐺的大麋鹿',hint:'我頭上有兩支又寬又大的角，好像張開的手掌',f:[200,170,140],
+ bg:()=>grad('j1','#e5603f','#ffad5c','#ffe7b0')+sky('j1')+el(200,120,66,66,'#fff3c8')+P('M0 226L80 150L150 214L250 140L330 214L400 168V300H0Z','#b5566b')+P('M80 150L102 172L80 184L60 170ZM250 140L276 166L252 178L226 162Z','#fff')+birch(22,24)+birch(378,24)+birch(60,15)+birch(344,15)+P('M0 262Q180 230 400 260V400H0Z','#fff')+pine(104,272,.6,'#8f3f5c')+pine(304,270,.6,'#8f3f5c')+P('M0 346Q200 318 400 348V400H0Z','#ffe3cf'),
+ fg:()=>[1,-1].map(d=>`<g transform="translate(200 0) scale(${d} 1)">${P('M28 104Q60 108 74 84Q60 50 74 26Q86 30 90 52Q98 20 116 14Q124 26 118 54Q134 28 152 30Q156 46 140 68Q160 56 172 66Q166 92 130 104Q96 124 36 124Z','#e9bd83')}${P('M36 124Q96 124 130 104Q166 92 172 66Q176 100 138 118Q100 136 40 136Z','#c9945a')}${P('M58 130Q96 122 106 142Q92 166 58 154Z','#7a4a3a')}</g>`).join('')
+ +`<rect x="128" y="300" width="36" height="74" rx="14" fill="#6a3d30"/><rect x="236" y="300" width="36" height="74" rx="14" fill="#6a3d30"/>`+P('M108 336Q94 232 200 220Q306 232 292 336Q200 358 108 336Z','#8a5542')+P('M200 96Q258 98 256 150Q252 178 250 200Q246 250 200 252Q154 250 150 200Q148 178 144 150Q142 98 200 96Z','#9c634d')+el(200,218,54,40,'#c98d6f')+el(182,210,6,8,'#5a3328')+el(218,210,6,8,'#5a3328')+L('M180 234q20 14 40 0','#5a3328',5)
+ +eye(172,156,11)+eye(228,156,11)+cheek(154,184,12)+cheek(246,184,12)+P('M182 104Q200 84 218 104Q212 126 200 130Q188 126 182 104Z','#7a4a3a')+P('M126 260Q200 300 274 260L278 284Q200 324 122 284Z','#2f6fe0')+el(200,312,20,20,'#ffd34d')+L('M186 314H214M200 314V326','#a86a12',5),
+ top:()=>rock(56,384,30,'#c98d8a')+rock(346,388,34,'#c98d8a')+el(104,388,30,16,'#a8455f')+[[92,382],[106,376],[118,386]].map(a=>el(a[0],a[1],5,5,'#ffd34d')).join('')+dots(22,400,'#fff',4)},
+{id:'swan',name:'湖上的白天鵝',hint:'我有又長又彎的脖子，最愛在湖上游來游去',f:[200,200,140],
+ bg:()=>grad('j2','#7a5cc9','#d79be0','#ffe0d6')+grad('j2b','#8f7be0','#4f62b8')+sky('j2')+el(300,84,40,40,'#fff3d0')+el(96,54,44,14,'#f6dcf2')+el(122,44,24,16,'#f6dcf2')+P('M0 220L60 120L120 190L190 104L262 196L330 130L400 204V250H0Z','#6a54b0')+P('M60 120L82 146L62 158L42 148ZM190 104L218 138L192 152L164 138ZM330 130L352 156L330 168L310 152Z','#fff')+P('M0 244Q90 226 200 240T400 236V262H0Z','#fff')+pine(28,250,.8,'#4a5aa8')+pine(372,248,.9,'#4a5aa8')
+ +P('M0 256H400V400H0Z','url(#j2b)')+P('M0 256L60 312L120 262L190 330L262 260L330 306L400 258Z','#a394ea','opacity=".45"')+L('M20 290h46M330 292h50M40 372h60M300 376h56','#c9c0f7',5),
+ fg:()=>P('M96 268Q88 330 180 338Q300 342 352 250Q360 226 340 216Q346 190 322 190Q312 166 282 182Q232 200 186 256Q150 282 134 262Q122 240 150 200Q186 142 158 100Q138 72 104 82Q78 94 84 124Q96 138 110 128Q128 118 134 136Q138 158 116 190Q92 226 96 268Z','#fff')+P('M190 300Q240 246 340 216Q360 226 352 250Q300 342 180 338Q150 336 132 326Q160 318 190 300Z','#e1e4f8')+L('M210 304Q270 276 330 246M200 322Q260 312 316 280M246 262Q280 236 318 216','#c5caec',6)
+ +P('M86 102Q60 106 42 124Q66 136 92 126Z','#ff9a2e')+P('M84 98Q96 100 96 128L84 126Q78 112 84 98Z','#2b3152')+eye(112,106,8)+cheek(120,124,9)+P('M118 86L122 62L134 74L146 60L150 76L164 72L158 96Q138 78 118 86Z','#ffd34d')+el(122,61,5,5,'#e8434f')+el(146,59,5,5,'#2bb3a3')+el(165,71,5,5,'#e8434f'),
+ top:()=>P('M60 330Q110 314 160 330T260 330T370 326Q350 356 210 358Q90 356 60 330Z','#7f8fe0')+L('M60 330Q110 314 160 330T260 330T370 326','#dfe0ff',6)+[[36,392],[56,398],[20,398]].map(([x,y],i)=>L(`M${x} ${y}V${y-84+i*12}`,'#3f8f7c',6)+`<rect x="${x-7}" y="${y-106+i*12}" width="14" height="34" rx="7" fill="#8a4630"/>`).join('')+[[316,366],[368,344]].map(([x,y])=>el(x,y,28,9,'#3f9d7c')+P(`M${x-16} ${y-4}Q${x-12} ${y-22} ${x-4} ${y-10}Q${x} ${y-30} ${x+5} ${y-10}Q${x+13} ${y-22} ${x+16} ${y-4}Z`,'#ff9fc4')).join('')+dots(14,220,'#fff',5,1.800)},
+{id:'octopus',name:'海底的小章魚',hint:'我住在海底，有八隻軟軟的手',f:[200,200,135],
+ bg:()=>grad('j3','#7fe3e0','#1f93b8','#16478a')+sky('j3')+P('M0 0H400V34L356 62L310 30L262 74L210 34L160 66L112 30L58 70L0 36Z','#e9faff')+P('M58 70L112 30L160 66L120 40ZM262 74L310 30L356 62L316 42Z','#b5e6f2')+P('M90 70L40 330H110L140 66ZM250 70L270 330H340L296 60Z','#c9fbf5','opacity=".16"')
+ +P('M0 330Q100 300 210 328T400 316V400H0Z','#f2cf8e')+L('M30 346Q20 300 36 264M52 350Q64 312 50 284','#2fa37c',11)+L('M372 340Q384 290 368 250M350 344Q338 306 350 280','#2fa37c',11)+L('M84 340V300M84 318L66 300M84 312L102 292','#ff7f8c',12)+L('M316 338V294M316 316L298 298M316 308L334 290','#ffb13d',12),
+ fg:()=>L('M150 236Q90 220 62 250Q46 276 66 288M250 236Q310 220 338 250Q354 276 334 288M150 256Q106 262 92 306Q90 334 116 334M250 256Q294 262 308 306Q310 334 284 334M170 264Q140 300 148 346M230 264Q260 300 252 346','#e0559b',30)+L('M188 268Q178 314 186 354M212 268Q222 314 214 354','#f274b3',30)+[[62,262],[70,286],[98,300],[112,330],[146,322],[148,344],[338,262],[330,286],[302,300],[288,330],[254,322],[252,344]].map(a=>el(a[0],a[1],5,5,'#ffc4e0')).join('')
+ +P('M200 54Q304 56 300 160Q298 236 264 262Q200 284 136 262Q102 236 100 160Q96 56 200 54Z','#f274b3')+el(146,98,20,13,'#ffabd3','transform="rotate(-35 146 98)"')+el(250,84,9,7,'#e0559b')+el(272,106,7,6,'#e0559b')+el(236,70,6,5,'#e0559b')+eye(160,178,15)+eye(240,178,15)+cheek(132,210,15)+cheek(268,210,15)+L('M182 212q18 18 36 0','#1b2340',5)
+ +P('M134 76Q140 34 200 30Q260 34 266 76Q200 54 134 76Z','#ffd34d')+L('M132 78Q200 54 268 78','#fff',12)+el(200,28,13,13,'#fff'),
+ top:()=>[[70,150,11],[92,120,7],[330,160,12],[352,130,7],[312,120,6],[48,190,6]].map(([x,y,r])=>`<circle cx="${x}" cy="${y}" r="${r}" fill="none" stroke="#e5ffff" stroke-width="3.5"/>`).join('')+fish(354,206,.6,'#ffd34d')+fish(44,222,.55,'#ff8a3d')+P('M196 372l5 10 11 1-8 8 2 11-10-5-10 5 2-11-8-8 11-1Z','#e8434f')+P('M284 394Q280 368 306 366Q332 368 328 394Z','#fff1dc')+L('M306 392V370M306 392L292 372M306 392L320 372','#e0a86a',3)+el(70,384,22,12,'#d9ad66')+el(128,390,14,8,'#d9ad66')},
+{id:'stego',name:'冰原上的小劍龍',hint:'我是恐龍，背上有一排大大的板子',f:[205,220,150],
+ bg:()=>grad('j4','#3a3f9e','#c56bb0','#ffc98a')+sky('j4')+dots(22,140,'#fff',5,1.800)+P('M210 250L286 92H330L400 236V260H210Z','#6b4a8f')+P('M286 92H330L350 134L330 126L318 148L300 128L286 146L266 134Z','#fff')+P('M288 92Q308 104 328 92L322 82H294Z','#ff8a3d')+el(306,62,24,16,'#e6b6d8')+el(330,42,28,18,'#e6b6d8')+el(364,26,26,15,'#e6b6d8')+P('M0 250L60 156L130 244Z','#8a5fa8')+P('M60 156L82 184L62 196L42 184Z','#fff')
+ +P('M0 250Q180 218 400 248V400H0Z','#f6eefb')+pine(28,266,.9,'#4f5fa8')+pine(378,262,.8,'#4f5fa8')+P('M0 344Q200 314 400 346V400H0Z','#dccbee')+el(210,360,150,13,'#bfa8d8'),
+ fg:()=>[[118,190,-38,.8],[154,152,-22,1],[204,136,0,1.150],[254,150,22,1],[294,184,40,.8]].map(([x,y,r,s],i)=>`<g transform="translate(${x} ${y}) rotate(${r}) scale(${s})">${P('M-26 30Q-34-10 0-46Q34-10 26 30Z',i%2?'#ffd34d':'#ff9a2e')}${P('M0-46Q34-10 26 30H8Q16-10 0-46Z',i%2?'#f0b52a':'#e57d18')}</g>`).join('')
+ +`<rect x="134" y="282" width="42" height="74" rx="18" fill="#3f9488"/><rect x="246" y="282" width="42" height="74" rx="18" fill="#3f9488"/>`+P('M92 252Q104 158 206 156Q304 160 322 246Q350 262 388 246Q380 290 322 298Q280 322 206 320Q118 322 92 252Z','#57b8a6')+P('M118 290Q206 318 304 290Q270 322 206 320Q142 322 118 290Z','#c9efd9')+L('M352 262L362 234M370 262L386 238','#fff6df',9)
+ +el(84,238,62,52,'#57b8a6')+el(74,256,46,30,'#7fd0be')+eye(92,222,11)+el(42,240,4,4,'#2c6b62')+el(56,236,4,4,'#2c6b62')+L('M46 262Q66 280 92 268','#1b2340',5)+cheek(106,250,12)+el(190,206,13,10,'#3f9488')+el(236,196,10,8,'#3f9488')+el(262,226,12,9,'#3f9488')+el(214,240,9,7,'#3f9488')+P('M126 204Q154 240 140 286L116 292Q130 244 106 212Z','#e8434f')+P('M120 284L146 328L122 336L104 294Z','#c42f3d')+`<rect x="106" y="292" width="42" height="68" rx="18" fill="#57b8a6"/><rect x="278" y="288" width="42" height="72" rx="18" fill="#57b8a6"/>`+[[116,352],[128,354],[140,352],[288,352],[300,354],[312,352]].map(a=>el(a[0],a[1],4,4,'#fff6df')).join(''),
+ top:()=>gem(44,398,.6,'#9fe6f2','#4fb3d0')+gem(360,396,.65,'#ffb3d1','#d6457f')+P('M196 394Q178 394 180 374Q186 352 198 352Q210 352 216 374Q218 394 196 394Z','#fff6df')+el(192,372,4,5,'#8c5fd0')+el(204,382,4,4,'#8c5fd0')+el(203,364,3,3,'#8c5fd0')+dots(16,400,'#fff',7)},
+{id:'turtle',name:'冰海裡的大海龜',hint:'我背著硬硬的殼，走路很慢，游泳卻很快',f:[200,205,150],
+ bg:()=>grad('j5','#d6f7e6','#3fc4b8','#1c6f9c')+sky('j5')+P('M0 0H400V28Q350 60 300 34Q250 66 200 34Q150 64 100 34Q50 60 0 30Z','#fff')+P('M150 40L60 400H170L210 40ZM300 40L320 400H400V340L340 40Z','#eafff4','opacity=".2"')+P('M0 340Q120 300 230 336T400 322V400H0Z','#2a5f8f')+P('M0 372Q140 340 400 372V400H0Z','#1d4674')+L('M24 380Q12 320 32 270M48 384Q62 334 46 300','#8fd36a',11)+L('M380 376Q394 320 374 276M352 380Q340 340 354 312','#8fd36a',11),
+ fg:()=>P('M138 176Q96 104 50 92Q36 108 60 148Q84 196 128 214ZM254 166Q286 100 330 84Q348 98 328 140Q304 190 268 204Z','#5aa469')+P('M150 272Q124 318 92 330Q84 312 104 282Q122 256 146 250ZM262 264Q292 306 326 312Q332 294 310 268Q288 246 264 244Z','#4a8f5a')+[[78,122],[94,146],[72,106],[310,112],[296,138],[318,98]].map(a=>el(a[0],a[1],7,5,'#8cc98f')).join('')
+ +P('M300 226L342 234L306 248Z','#4a8f5a')+el(80,224,52,44,'#6fbb7c')+eye(70,212,11)+L('M36 238Q54 254 78 244','#1b2340',5)+cheek(92,236,12)+el(102,196,7,5,'#4a8f5a')+el(112,210,5,4,'#4a8f5a')
+ +P('M112 220Q118 138 210 136Q302 142 310 222Q302 290 210 296Q120 292 112 220Z','#a8643a')+P('M126 220Q132 152 210 150Q288 156 296 222Q288 278 210 282Q134 278 126 220Z','#d98f4f')+P('M182 184H238L262 218L238 252H182L158 218Z','#ffc97a')+L('M182 184L164 158M238 184L256 158M262 218H296M238 252L254 274M182 252L168 274M158 218H126','#a8643a',7)+P('M182 184H238L262 218L238 252H182L158 218Z','none','stroke="#a8643a" stroke-width="7" stroke-linejoin="round"'),
+ top:()=>[[36,180,8],[52,158,5],[24,150,5],[364,210,9],[380,184,5],[200,330,6]].map(([x,y,r])=>`<circle cx="${x}" cy="${y}" r="${r}" fill="none" stroke="#f0fffa" stroke-width="3.5"/>`).join('')+fish(236,340,.7,'#ffd34d')+fish(284,366,.6,'#ffd34d')+fish(170,370,.65,'#ff8a6b')+fish(192,86,.55,'#ff8a6b')+L('M112 388V362M112 374L98 360M112 370L126 354','#ff7f8c',9)}
+];
+pics2.forEach(p=>p.svg=()=>p.bg()+p.fg()+p.top());
+/* 每一集：初階六張都有貼紙 → 依序打開進階五張 → 超級獎品 */
+const CH=[{t:'冰雪動物',base:[...pics],adv:[...adv],cup:['#ffd34d','#f5b52a','#e8434f'],sky:['#1a2560','#2f6f9c','#6fd0b8'],prize:'水晶雪花獎盃'},{t:'新朋友',base:pics2,adv:adv2,cup:['#dff1ff','#a9c8ea','#8c5fd0'],sky:['#3b1f66','#a8508f','#ffb48a'],prize:'彩虹星星獎盃'}];
+const chOf=p=>CH.find(c=>c.base.includes(p)||c.adv.includes(p));
+adv.push(...adv2);
 adv.forEach(p=>{p.adv=true;p.svg=()=>p.bg()+p.fg()+p.top()});
 pics.forEach(p=>{const s=p.svg();p.fg=()=>s.split('<!--a-->')[1].split('<!--b-->')[0]});
+pics.push(...pics2);
 const all=[...pics,...adv],byId=id=>all.find(p=>p.id===id);
 const DARK='#27508f',mask=s=>s.replace(/(fill|stroke)="(?!none)[^"]*"/g,`$1="${DARK}"`).replace(/ opacity="[^"]*"/g,'');
 const sym=(id,s)=>`<symbol id="${id}" viewBox="0 0 400 400">${s}</symbol>`;
@@ -340,10 +434,10 @@ const save=()=>US.cur&&wr(userKey(US.cur),got);
 const oldGot=()=>US.old?{}:rd(KEY)||{},count=o=>Object.keys(o||{}).length;
 const key=(m,p,n)=>MODE[m].k+p.id+n;
 const solved=(m,p)=>MODE[m].sz.some(n=>got[key(m,p,n)]);
-const baseDone=()=>pics.filter(p=>solved('basic',p)).length;
-const openCount=()=>{if(baseDone()<pics.length)return 0;let c=1;while(c<adv.length&&solved('adv',adv[c-1]))c++;return c};
-const isOpen=(m,p)=>m!=='adv'||adv.indexOf(p)<openCount()||solved('adv',p);
-const prize=()=>adv.every(p=>solved('adv',p));
+const baseDone=c=>c.base.filter(p=>solved('basic',p)).length;
+const openCount=c=>{if(baseDone(c)<c.base.length)return 0;let k=1;while(k<c.adv.length&&solved('adv',c.adv[k-1]))k++;return k};
+const isOpen=(m,p)=>{if(m!=='adv'||solved('adv',p))return true;const c=chOf(p);return c.adv.indexOf(p)<openCount(c)};
+const prize=c=>c.adv.every(p=>solved('adv',p));
 
 /* ---------- 貼紙：初階花邊、進階水晶、限時星芒 ---------- */
 let uid=0;
@@ -365,7 +459,6 @@ $$('.snd').forEach(b=>b.onclick=()=>{sound=!sound;drawSnd();if(!sound&&window.sp
 
 let G=null,D=null,TM=0;
 const face=(x,y,s=1)=>`<g transform="translate(${x} ${y}) scale(${s})">${el(-10,0,3.4,4,'#1b2340')}${el(10,0,3.4,4,'#1b2340')}${el(-8.9,-1.4,1.2,1.2,'#fff')}${el(11.1,-1.4,1.2,1.2,'#fff')}${el(-17,6,4,2.6,'#ff8f9b')}${el(17,6,4,2.6,'#ff8f9b')}${L('M-4 5q4 5 8 0','#1b2340',2.4)}</g>`;
-const leaf=(x,y,r=0,c='#4faf5a')=>`<path d="M0 0Q4-14 20-12Q16 2 0 0Z" transform="translate(${x} ${y}) rotate(${r})" fill="${c}"/>`;
 const FOOD=[
 ['apple','蘋果','#d5f0d0',()=>L('M50 30Q50 20 55 14','#7a4b36',4)+leaf(53,24)+P('M50 32Q34 22 23 36Q14 54 27 74Q38 90 50 82Q62 90 73 74Q86 54 77 36Q66 22 50 32Z','#e8434f')+el(33,43,5,9,'#ff8088','transform="rotate(25 33 43)"')+face(50,56)],
 ['strawberry','草莓','#ffe3e6',()=>P('M50 90Q18 68 20 42Q24 28 50 30Q76 28 80 42Q82 68 50 90Z','#f0525e')+P('M50 34L30 40L34 27L22 22L40 20L50 10L60 20L78 22L66 27L70 40Z','#4faf5a')+[[32,48],[68,48],[36,70],[64,70],[50,78],[50,43]].map(a=>el(a[0],a[1],1.6,2.6,'#ffe08a')).join('')+face(50,57)],
@@ -435,21 +528,20 @@ const show=id=>{['home','game','book','party','who','edit'].forEach(k=>$('#'+k).
 const lock='<g transform="translate(200 205)"><circle r="78" fill="#fff"/><path d="M-20-8V-26a20 20 0 0 1 40 0V-8" fill="none" stroke="#4a9fd0" stroke-width="11"/><rect x="-34" y="-10" width="68" height="50" rx="11" fill="#4a9fd0"/><circle cy="13" r="7" fill="#fff"/></g>';
 const gift=on=>`<rect width="400" height="400" fill="${on?'#ffd34d':'#a9d8f0'}"/>${dots(24,400,'#fff',3,5)}<g ${on?'':'opacity=".55"'}><rect x="100" y="190" width="200" height="140" rx="12" fill="#e8434f"/><rect x="84" y="150" width="232" height="54" rx="12" fill="#ff6f7d"/><rect x="180" y="150" width="40" height="180" fill="#fff3b0"/><path d="M200 150Q120 140 128 94Q170 70 200 150Q230 70 272 94Q280 140 200 150Z" fill="none" stroke="#fff3b0" stroke-width="18" stroke-linejoin="round"/></g>`;
 const IC={basic:'<path d="M4 8h5a2.700 2.700 0 1 1 5 0h6v5a2.700 2.700 0 1 0 0 5v3H4z"/>',adv:'<path d="M8.500 9a3.600 3.600 0 1 1 5.400 3.200c-1.300.7-1.900 1.500-1.900 3M12 19.300v.2"/>',time:'<circle cx="12" cy="13.500" r="8"/><path d="M12 9v4.500l3 2M9.500 2.500h5"/>'};
-const drawHome=()=>{fillMe();const M=MODE[mode],n=N[mode],b=baseDone();
+const drawHome=()=>{fillMe();const M=MODE[mode];
  $('#modes').innerHTML=Object.keys(MODE).map(m=>`<button id="mode-${m}" data-m="${m}" aria-pressed="${m===mode}"><svg viewBox="0 0 24 24">${IC[m]}</svg>${MODE[m].t}</button>`).join('');
  $('#sizes').innerHTML=M.sz.map(n=>`<button id="size${n}" data-n="${n}" aria-pressed="${n===N[mode]}" aria-label="${n}乘${n}，${n*n}片"><svg viewBox="0 0 48 48">${Array.from({length:n*n},(_,i)=>{const s=48/n,g=n>4?1:1.5;return `<rect x="${i%n*s+g}" y="${(i/n|0)*s+g}" width="${s-g*2}" height="${s-g*2}" rx="${n>4?2:3}" fill="${(i%n+(i/n|0))%2?'#fff':'#e8434f'}"/>`}).join('')}</svg>${n*n} 片${mode==='time'?`<small>${LIMIT[n]} 秒</small>`:''}</button>`).join('');
- const need=mode==='adv'&&b<pics.length;$('#road').hidden=!need;
- if(need)$('#road').innerHTML=`<div>${pics.map(p=>`<svg viewBox="-60 -60 120 120" class="${solved('basic',p)?'':'no'}" role="img" aria-label="${p.name}${solved('basic',p)?'完成':'未完成'}"><clipPath id="r-${p.id}"><circle r="50"/></clipPath><circle r="57" fill="#fff"/><g clip-path="url(#r-${p.id})"><g transform="scale(${50/p.f[2]}) translate(${-p.f[0]} ${-p.f[1]})">${use(p)}</g></g></svg>`).join('')}</div>初階每張圖都拿到一張貼紙，神秘拼圖就會打開（${b} / ${pics.length}）`;
- $('#cards').innerHTML=M.list.map(p=>{const o=isOpen(mode,p),s=solved(mode,p),hid=mode==='adv'&&!s;
-  return `<button id="card-${p.id}" data-id="${p.id}" class="${o?'':'shut'}" aria-label="${hid?(o?'神秘剪影':'還沒打開'):p.name}"><svg class="p" viewBox="0 0 400 400">${!o?`<rect width="400" height="400" fill="#a9d8f0"/>${dots(24,400,'#fff',adv.indexOf(p),5)}${lock}`:hid?veil(p)+'<text x="336" y="104" text-anchor="middle" font-size="110" fill="#e8434f" stroke="#fff" stroke-width="14" paint-order="stroke" stroke-linejoin="round">?</text>':use(p)}</svg><b>${hid?(o?'猜猜我是誰':'還沒打開'):p.name}</b><span class="fl">${M.sz.map(n=>fl(got[key(mode,p,n)]?'y':'')).join('')}</span></button>`}).join('')
-  +(mode==='adv'?`<button id="card-prize" data-id="prize" class="${prize()?'':'shut'}"><svg class="p" viewBox="0 0 400 400">${gift(prize())}</svg><b>超級獎品</b><span class="fl">${adv.map(p=>fl(solved('adv',p)?'y':'')).join('')}</span></button>`:'')};
+ const road=c=>{const b=baseDone(c);return b<c.base.length?`<div class="road"><div>${c.base.map(p=>`<svg viewBox="-60 -60 120 120" class="${solved('basic',p)?'':'no'}" role="img" aria-label="${p.name}${solved('basic',p)?'完成':'未完成'}"><clipPath id="r-${p.id}"><circle r="50"/></clipPath><circle r="57" fill="#fff"/><g clip-path="url(#r-${p.id})"><g transform="scale(${50/p.f[2]}) translate(${-p.f[0]} ${-p.f[1]})">${use(p)}</g></g></svg>`).join('')}</div>初階這六張都拿到一張貼紙，神秘拼圖就會打開（${b} / ${c.base.length}）</div>`:''};
+ const card=p=>{const o=isOpen(mode,p),s=solved(mode,p),hid=mode==='adv'&&!s;
+  return `<button id="card-${p.id}" data-id="${p.id}" class="${o?'':'shut'}" aria-label="${hid?(o?'神秘剪影':'還沒打開'):p.name}"><svg class="p" viewBox="0 0 400 400">${!o?`<rect width="400" height="400" fill="#a9d8f0"/>${dots(24,400,'#fff',adv.indexOf(p),5)}${lock}`:hid?veil(p)+'<text x="336" y="104" text-anchor="middle" font-size="110" fill="#e8434f" stroke="#fff" stroke-width="14" paint-order="stroke" stroke-linejoin="round">?</text>':use(p)}</svg><b>${hid?(o?'猜猜我是誰':'還沒打開'):p.name}</b><span class="fl">${M.sz.map(n=>fl(got[key(mode,p,n)]?'y':'')).join('')}</span></button>`};
+ $('#cards').innerHTML=CH.map((c,i)=>`<h2>${c.t}</h2>`+(mode==='adv'?road(c)+c.adv.map(card).join('')+`<button id="card-prize${i+1}" data-prize="${i}" class="${prize(c)?'':'shut'}"><svg class="p" viewBox="0 0 400 400">${gift(prize(c))}</svg><b>超級獎品</b><span class="fl">${c.adv.map(p=>fl(solved('adv',p)?'y':'')).join('')}</span></button>`:c.base.map(card).join(''))).join('')};
 const VOICE={basic:'初階，慢慢拼',adv:'進階，猜猜我是誰',time:'限時挑戰，看你有多快'};
 $('#modes').onclick=e=>{const b=e.target.closest('button');if(!b)return;mode=b.dataset.m;drawHome();tone(560);say(VOICE[mode])};
 $('#sizes').onclick=e=>{const b=e.target.closest('button');if(!b)return;const n=N[mode]=+b.dataset.n;drawHome();tone(440+n*70);say(n*n+'片'+(mode==='time'?'，'+LIMIT[n]+'秒':''))};
 const intro=()=>{const p=G.p;if(G.mode==='time')return;say(G.mode==='adv'?p.hint+'。猜猜我是誰？':p.name+'，把拼圖拖到上面拼起來吧')};
 $('#cards').onclick=e=>{const b=e.target.closest('button');if(!b)return;
- if(b.dataset.id==='prize'){if(prize())party();else{tone(240);say('把五張神秘拼圖都拼好，就能打開超級獎品')}return}
- const p=byId(b.dataset.id);if(!isOpen(mode,p)){tone(240);say(baseDone()<pics.length?'還沒打開喔，先去初階，每張圖都拿到一張貼紙':'還沒打開喔，先拼好前一張');return}
+ if(b.dataset.prize){const c=CH[b.dataset.prize];if(prize(c))party(c);else{tone(240);say('把這五張神秘拼圖都拼好，就能打開超級獎品')}return}
+ const p=byId(b.dataset.id);if(!isOpen(mode,p)){tone(240);const c=chOf(p);say(baseDone(c)<c.base.length?`還沒打開喔，先去初階，把${c.t}的六張圖都拼好`:'還沒打開喔，先拼好前一張');return}
  start(p,N[mode],mode);intro()};
 const home=()=>{clearInterval(TM);if(window.speechSynthesis)speechSynthesis.cancel();G=D=null;$('#win').hidden=$('#three').hidden=true;drawHome();show('home')};
 $$('.home').forEach(b=>b.onclick=home);
@@ -509,12 +601,12 @@ $('#peek').onclick=()=>{peek=!peek;$('#peek').classList.toggle('off',!peek);$('#
 let nextDo=null;
 const snow=n=>Array.from({length:n},(_,i)=>`<svg viewBox="0 0 24 24" fill="none" style="left:${(i*41)%100}%;width:${18+i%4*9}px;animation-duration:${4+i%5}s;animation-delay:${-(i*.7)}s"><path d="${flake}"/></svg>`).join('');
 const result=(ok,t,label,fn)=>{$('#win p').textContent=t;$('#next').textContent=label;nextDo=fn;$('#win .st').style.display=ok?'':'none';$('#again').hidden=!ok;$('#fall').innerHTML=ok?snow(22):'';$('#win').hidden=false;$('#next').focus({preventScroll:true})};
-function win(){const {p,n,mode:m}=G,g=G,k=key(m,p,n),fresh=!got[k],o0=openCount(),z0=prize();got[k]=1;save();const opened=openCount()>o0,big=prize()&&!z0,A=m==='adv';
+function win(){const {p,n,mode:m}=G,g=G,k=key(m,p,n),fresh=!got[k],c=chOf(p),o0=openCount(c),z0=prize(c);got[k]=1;save();const opened=openCount(c)>o0,big=prize(c)&&!z0,A=m==='adv';
  $('#win .pic').innerHTML=use(p)+(A?`<g class="veil">${veil(p)}</g>`:'');const s=$('#win .st');s.innerHTML=sticker(m,p,n,true);s.style.animation='none';s.getBoundingClientRect();s.style.animation='';
  const L=MODE[m].list.filter(q=>isOpen(m,q)),nx=()=>{const i=L.indexOf(p);return [...L.slice(i+1),...L.slice(0,i+1)].find(q=>!got[key(m,q,n)])||L[(i+1)%L.length]};
  let t=(A?`我是${p.name}！`:m==='time'?`挑戰成功！剩下 ${Math.ceil(g.left)} 秒！`:'拼好了！')+(fresh?'得到新貼紙！':'好棒！');
- if(big)result(true,t+'超級獎品打開了！','打開超級獎品',party);
- else if(opened&&!A)result(true,t+'神秘拼圖打開了！','去看神秘拼圖',()=>{mode='adv';home();say('神秘拼圖打開了，猜猜我是誰？')});
+ if(big)result(true,t+'超級獎品打開了！','打開超級獎品',()=>party(c));
+ else if(opened&&!A)result(true,t+'神秘拼圖打開了！','去看神秘拼圖',()=>{mode='adv';home();$('#card-'+c.adv[0].id).scrollIntoView({block:'center'});say('神秘拼圖打開了，猜猜我是誰？')});
  else result(true,t+(opened?'下一張打開了！':''),'下一張',()=>{start(nx(),n,m);intro()});
  t=$('#win p').textContent;[523,659,784,1047].forEach((f,i)=>tone(f,(A?1.3:0)+i*.13,.35));setTimeout(()=>{if(G===g)say((me()?me().name+'，':'')+(A?'':p.name+'，')+t)},A?1300:600)}
 function lose(){clearInterval(TM);const g=G;g.over=true;D=null;$('#win .pic').innerHTML=`<g opacity=".45">${use(g.p)}</g><g transform="translate(200 200) scale(7)">${clockIcon}</g>`;
@@ -523,13 +615,14 @@ $('#next').onclick=()=>nextDo&&nextDo();
 $('#again').onclick=()=>start(G.p,G.n,G.mode);
 
 /* ---------- 超級獎品：極光派對 ---------- */
-const spot=[['walrus',74,300,48],['mammoth',200,292,58],['narwhal',318,306,40],['bear',54,402,42],['leopard',152,404,46],['fox',250,404,42],['seal',346,404,42],['penguin',56,510,42],['hare',156,508,48],['owl',250,512,38],['whale',332,516,37]];
-function party(){clearInterval(TM);G=null;$('#win').hidden=true;
- $('#dance').innerHTML=grad('pz','#1a2560','#2f6f9c','#6fd0b8')+`<rect x="-600" y="-300" width="1600" height="1300" fill="url(#pz)"/>`+P('M-600 120Q-100-20 160 110T1000 60V150Q400 100 200 190T-600 210Z','#6ff0b0','opacity=".45"')+P('M-600 40Q0 130 240 30T1000 20V70Q300 90 160 130T-600 110Z','#ff9fd0','opacity=".35"')+[[30,150],[92,96],[120,36],[60,210],[286,28],[330,88],[372,40],[352,170],[290,196],[110,190],[20,70],[250,24],[384,120],[160,216]].map(([x,y],i)=>el(x,y,2+i%3,2+i%3,'#fff')).join('')
+CH[0].spot=[['walrus',74,300,48],['mammoth',200,292,58],['narwhal',318,306,40],['bear',54,402,42],['leopard',152,404,46],['fox',250,404,42],['seal',346,404,42],['penguin',56,510,42],['hare',156,508,48],['owl',250,512,38],['whale',332,516,37]];
+CH[1].spot=[['turtle',70,306,54],['stego',200,300,64],['moose',330,290,58],['panda',54,402,42],['octopus',152,400,48],['cat',250,404,42],['swan',344,404,48],['squirrel',56,512,42],['husky',156,508,44],['hedgehog',250,512,44],['otter',342,512,42]];
+function party(c){const [c1,c2,c3]=c.cup;$('#party').style.background=c.sky[0];clearInterval(TM);G=null;$('#win').hidden=true;
+ $('#dance').innerHTML=grad('pz',...c.sky)+`<rect x="-600" y="-300" width="1600" height="1300" fill="url(#pz)"/>`+P('M-600 120Q-100-20 160 110T1000 60V150Q400 100 200 190T-600 210Z','#6ff0b0','opacity=".45"')+P('M-600 40Q0 130 240 30T1000 20V70Q300 90 160 130T-600 110Z','#ff9fd0','opacity=".35"')+[[30,150],[92,96],[120,36],[60,210],[286,28],[330,88],[372,40],[352,170],[290,196],[110,190],[20,70],[250,24],[384,120],[160,216]].map(([x,y],i)=>el(x,y,2+i%3,2+i%3,'#fff')).join('')
  +P('M-600 270Q200 220 1000 270V1000H-600Z','#fff')+P('M-600 380Q200 340 1000 380V1000H-600Z','#e3f3fc')+P('M-600 490Q200 450 1000 490V1000H-600Z','#cbe7f7')
- +`<g id="cup" class="hop" data-f="1047"><g>`+P('M152 60H248Q250 136 200 146Q150 136 152 60Z','#ffd34d')+P('M200 60H248Q250 136 200 146Z','#f5b52a')+L('M152 74Q118 72 126 100Q134 122 162 120M248 74Q282 72 274 100Q266 122 238 120','#f5b52a',9)+P('M192 144H208L212 174H188Z','#f5b52a')+`<rect x="164" y="172" width="72" height="20" rx="7" fill="#e8434f"/><path d="${flake}" transform="translate(172 70) scale(2.350)" fill="none" stroke="#fff" stroke-width="2.600" stroke-linecap="round"/></g></g>`
- +spot.map(([id,x,y,r],i)=>{const p=byId(id),k=r/p.f[2];return `<g class="hop" data-f="${[392,440,523,587,659,784,880,494,698,330,294][i]}" data-id="${id}" style="--d:${-(i*.23)}s"><g><g transform="translate(${x} ${y}) scale(${k}) translate(${-p.f[0]} ${-p.f[1]})">${use(p,'a')}</g></g></g>`}).join('');
- $('#party .snow').innerHTML=snow(18);show('party');[523,659,784,1047,1319].forEach((f,i)=>tone(f,i*.15,.4));say('恭喜你拿到超級獎品，水晶雪花獎盃！動物們都來開派對了，點點看牠們')}
+ +`<g id="cup" class="hop" data-f="1047"><g>`+P('M152 60H248Q250 136 200 146Q150 136 152 60Z',c1)+P('M200 60H248Q250 136 200 146Z',c2)+L('M152 74Q118 72 126 100Q134 122 162 120M248 74Q282 72 274 100Q266 122 238 120',c2,9)+P('M192 144H208L212 174H188Z',c2)+`<rect x="164" y="172" width="72" height="20" rx="7" fill="${c3}"/>${c===CH[0]?`<path d="${flake}" transform="translate(172 70) scale(2.350)" fill="none" stroke="#fff" stroke-width="2.600" stroke-linecap="round"/>`:'<path d="M200 74l8 17 19 2-14 13 4 19-17-9-17 9 4-19-14-13 19-2Z" fill="#ffd34d"/>'}</g></g>`
+ +c.spot.map(([id,x,y,r],i)=>{const p=byId(id),k=r/p.f[2];return `<g class="hop" data-f="${[392,440,523,587,659,784,880,494,698,330,294][i]}" data-id="${id}" style="--d:${-(i*.23)}s"><g><g transform="translate(${x} ${y}) scale(${k}) translate(${-p.f[0]} ${-p.f[1]})">${use(p,'a')}</g></g></g>`}).join('');
+ $('#party .snow').innerHTML=snow(18);show('party');[523,659,784,1047,1319].forEach((f,i)=>tone(f,i*.15,.4));say('恭喜你拿到超級獎品，'+c.prize+'！動物們都來開派對了，點點看牠們')}
 $('#dance').onclick=e=>{const g=e.target.closest('.hop');if(!g)return;g.classList.remove('jump');g.getBoundingClientRect();g.classList.add('jump');tone(+g.dataset.f,0,.4,.2);tone(g.dataset.f*1.5,.12,.4,.12);if(g.dataset.id)say(byId(g.dataset.id).name)};
 
 let rt;addEventListener('resize',()=>{clearTimeout(rt);rt=setTimeout(()=>{if(G&&!D&&!$('#game').hidden)draw()},150)});

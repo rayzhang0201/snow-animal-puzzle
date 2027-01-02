@@ -178,7 +178,8 @@ h1,h2{font-size:clamp(28px,7vw,46px);line-height:1.1;margin:0;font-weight:400}
 #count{font-size:22px}
 </style>
 <main id="book" hidden>
-  <div class="bar"><button class="round home" aria-label="回到選圖"><svg viewBox="0 0 24 24"><path d="M3 11l9-8 9 8M6 9.500V20h12V9.500"/></svg></button><h2>貼紙簿</h2><span class="sp"></span><span id="count"></span></div>
+  <div class="bar"><button class="round home" aria-label="回到選圖"><svg viewBox="0 0 24 24"><path d="M3 11l9-8 9 8M6 9.500V20h12V9.500"/></svg></button><h2>貼紙簿</h2><span class="sp"></span><span id="count"></span><button class="round" id="wipe" aria-label="清除全部貼紙"><svg viewBox="0 0 24 24"><path d="M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13M10 11v5M14 11v5"/></svg></button></div>
+  <div id="undo" role="status" hidden><span></span><button>復原</button></div>
   <button class="toScene"><svg viewBox="0 0 64 44" aria-hidden="true"><rect width="64" height="44" rx="10" fill="#8fd4f7"/><circle cx="50" cy="11" r="6" fill="#ffd34d"/><path d="M0 34L16 14L30 30L42 18L64 36V34a10 10 0 0 1-10 10H10a10 10 0 0 1-10-10Z" fill="#fff"/><path d="M18 40L26 20L34 40Z" fill="#1f7a6d"/><circle cx="44" cy="34" r="6" fill="#e8434f"/></svg>貼紙場景</button>
   <div id="album"></div>
 </main>
@@ -240,6 +241,18 @@ body>#scene{display:flex;flex-direction:column;overflow:hidden}
   <div id="tray" role="group" aria-label="貼紙"></div>
   <div id="carry" hidden></div>
 </main>
+<style>
+#book h2{font-size:clamp(22px,6vw,40px);overflow-wrap:anywhere}
+#wipe:disabled{opacity:.45}
+#undo{margin:0 16px 16px;padding:10px 10px 10px 20px;background:#fff;border-radius:28px;display:flex;align-items:center;justify-content:space-between;gap:12px}
+#undo button{min-height:48px;padding:0 24px;border-radius:24px;background:var(--sun)}
+#ask{position:fixed;inset:0;z-index:8;background:#17325c99;display:grid;place-items:center;padding:20px}
+#ask>div{background:#fff;border-radius:28px;padding:24px 20px;max-width:360px;width:100%;text-align:center}
+#ask p{margin:0 0 18px;font-size:20px}#ask div div{display:flex;gap:12px;justify-content:center}
+#ask button{min-height:54px;padding:0 22px;border-radius:27px;background:#b9e0f5;font-size:19px}#ask #askYes{background:#a92733;color:#fff}
+#places #sweep{flex:none;width:48px;display:grid;place-items:center;background:#fff}#sweep svg{width:26px;height:26px;fill:none;stroke:var(--ink);stroke-width:2.400;stroke-linecap:round;stroke-linejoin:round}#sweep:disabled{opacity:.45}
+</style>
+<div id="ask" role="alertdialog" aria-modal="true" aria-labelledby="askText" hidden><div><p id="askText"></p><div><button id="askNo">不要</button><button id="askYes">全部清除</button></div></div></div>
 <main id="party" aria-label="超級獎品：極光派對" hidden>
   <button class="round home" aria-label="回到選圖"><svg viewBox="0 0 24 24"><path d="M3 11l9-8 9 8M6 9.500V20h12V9.500"/></svg></button>
   <svg id="dance" viewBox="0 0 400 580"></svg><div class="snow"></div>
@@ -619,8 +632,10 @@ $('#cards').onclick=e=>{const b=e.target.closest('button');if(!b)return;
  start(p,N[mode],mode);intro()};
 const home=()=>{clearInterval(TM);if(window.speechSynthesis)speechSynthesis.cancel();G=D=null;$('#win').hidden=$('#three').hidden=true;drawHome();show('home')};
 $$('.home').forEach(b=>b.onclick=home);
-$('#toBook').onclick=()=>{let c=0,t=0;$('#album').innerHTML=Object.entries(MODE).map(([m,M])=>{const cell=M.list.flatMap(p=>M.sz.map(n=>{const on=got[key(m,p,n)];t++;if(on)c++;const nm=on||m!=='adv'?p.name:'神秘剪影';const v=`<svg viewBox="-60 -60 120 120" role="img" aria-label="${nm} ${n*n}片${on?'':'，還沒拿到'}">${sticker(m,p,n,on)}</svg>`;return on?`<button data-id="${p.id}">${v}</button>`:v})).join('');return `<section class="${m}"><h3>${M.t}</h3><div>${cell}</div></section>`}).join('');
- $('#book h2').textContent=(me()?me().name+'的':'')+'貼紙簿';$('#count').textContent=c+' / '+t;show('book');say(c?`你有${c}張貼紙`:'拼好拼圖，就可以拿到貼紙喔')};
+let UNDO=null;
+$('#toBook').onclick=()=>{UNDO=null;drawBook()};
+const drawBook=quiet=>{let c=0,t=0;$('#album').innerHTML=Object.entries(MODE).map(([m,M])=>{const cell=M.list.flatMap(p=>M.sz.map(n=>{const on=got[key(m,p,n)];t++;if(on)c++;const nm=on||m!=='adv'?p.name:'神秘剪影';const v=`<svg viewBox="-60 -60 120 120" role="img" aria-label="${nm} ${n*n}片${on?'':'，還沒拿到'}">${sticker(m,p,n,on)}</svg>`;return on?`<button data-id="${p.id}">${v}</button>`:v})).join('');return `<section class="${m}"><h3>${M.t}</h3><div>${cell}</div></section>`}).join('');
+ $('#book h2').textContent=(me()?me().name+'的':'')+'貼紙簿';$('#count').textContent=c+' / '+t;$('#wipe').disabled=!c;$('#undo').hidden=!UNDO;show('book');if(!quiet)say(c?`你有${c}張貼紙`:'拼好拼圖，就可以拿到貼紙喔')};
 
 $('#album').onclick=e=>{const b=e.target.closest('button');if(!b)return;const id=b.dataset.id;cry(id);names(id);say(LEARN[id][2],'zh-TW',true);b.classList.remove('jump');b.getBoundingClientRect();b.classList.add('jump')};
 
@@ -732,14 +747,26 @@ const items=()=>SC.items[SC.bg]||(SC.items[SC.bg]=[]),keep=()=>US.cur&&wr(sceneK
 const left=k=>k.startsWith('p-')?99:earned(byId(k))-items().filter(i=>i.k===k).length;
 const land=$('#land');
 const itemSvg=(t,i)=>`<g class="it" data-i="${i}" transform="translate(${t.x} ${t.y}) scale(${t.s*t.f} ${t.s})">${sel===t?'<circle r="70" fill="#ffffff40" stroke="#fff" stroke-width="4" stroke-dasharray="10 9"/>':''}<g class="act">${art(t.k)}</g></g>`;
-const drawItems=()=>{$('#its').innerHTML=items().map(itemSvg).join('');$$('#tools button').forEach(b=>b.disabled=!sel);$$('#tray button').forEach(b=>{const n=left(b.dataset.k);b.classList.toggle('none',n<1);const e=b.querySelector('i');if(e)e.textContent=n})};
+const drawItems=()=>{$('#its').innerHTML=items().map(itemSvg).join('');$$('#tools button').forEach(b=>b.disabled=!sel);$('#sweep').disabled=!items().length;$$('#tray button').forEach(b=>{const n=left(b.dataset.k);b.classList.toggle('none',n<1);const e=b.querySelector('i');if(e)e.textContent=n})};
 const drawScene=()=>{const S=SCN.find(s=>s.id===SC.bg)||SCN[0];SC.bg=S.id;land.innerHTML=`<g>${S.d()}</g><g id="its"></g>`;
- $('#places').innerHTML=SCN.map(s=>`<button data-s="${s.id}" aria-pressed="${s.id===SC.bg}" aria-label="${s.t}"><svg viewBox="0 20 400 260" preserveAspectRatio="xMidYMid slice">${s.d()}</svg></button>`).join('');
+ $('#places').innerHTML=SCN.map(s=>`<button data-s="${s.id}" aria-pressed="${s.id===SC.bg}" aria-label="${s.t}"><svg viewBox="0 20 400 260" preserveAspectRatio="xMidYMid slice">${s.d()}</svg></button>`).join('')+`<button id="sweep" aria-label="清空這個場景"><svg viewBox="0 0 24 24"><path d="M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13M10 11v5M14 11v5"/></svg></button>`;
  const ks=[...all.filter(p=>earned(p)).map(p=>p.id),...Object.keys(PROP).map(k=>'p-'+k)];
  $('#tray').innerHTML=ks.map(k=>`<button data-k="${k}" aria-label="${LEARN[k][0]}"><svg viewBox="-64 -64 128 128">${art(k)}</svg>${k.startsWith('p-')?'':'<i></i>'}</button>`).join('');drawItems()};
+/* 清除：先確認，貼紙簿清掉後離開前都能復原 */
+let askDo=null;
+const ask=(t,f)=>{$('#askText').textContent=t;askDo=f;$('#ask').hidden=false;$('#askNo').focus({preventScroll:true});tone(330,0,.2);say(t)};
+const askEnd=()=>{$('#ask').hidden=true;askDo=null;if(window.speechSynthesis)speechSynthesis.cancel()};
+$('#askNo').onclick=askEnd;$('#askYes').onclick=()=>{const f=askDo;askEnd();f&&f()};
+$('#ask').onclick=e=>{if(e.target===e.currentTarget)askEnd()};
+addEventListener('keydown',e=>{if($('#ask').hidden)return;if(e.key==='Escape')askEnd();if(e.key==='Tab'){e.preventDefault();(document.activeElement===$('#askNo')?$('#askYes'):$('#askNo')).focus()}});
+$('#wipe').onclick=()=>{const n=count(got);if(!n||!me())return;ask(`要清除${me().name}的 ${n} 張貼紙嗎？進階拼圖也會重新鎖起來。`,()=>{
+ UNDO={id:US.cur,got,scene:rd(sceneKey(US.cur))};got={};save();
+ if(UNDO.scene?.items){const c=JSON.parse(JSON.stringify(UNDO.scene));for(const k in c.items)c.items[k]=c.items[k].filter(i=>i.k.startsWith('p-'));wr(sceneKey(US.cur),c)}
+ $('#undo span').textContent=`已清除 ${n} 張貼紙`;drawBook(true);scrollTo(0,0);tone(330,0,.2)})};
+$('#undo button').onclick=()=>{if(!UNDO||UNDO.id!==US.cur)return;got=UNDO.got;save();if(UNDO.scene)wr(sceneKey(US.cur),UNDO.scene);UNDO=null;drawBook(true);tone(660);tone(880,.1)};
 const openScene=()=>{if(!US.cur)return;const o=rd(sceneKey(US.cur));SC=o&&o.items?o:{bg:'snow',items:{}};for(const k in SC.items)SC.items[k]=SC.items[k].filter(i=>LEARN[i.k]);sel=DR=null;show('scene');drawScene();$('#tray').scrollLeft=0;say(all.some(earned)?'把貼紙拉到圖上，佈置你的場景吧':'拼好拼圖，就有動物貼紙可以貼喔')};
 $$('.toScene').forEach(b=>b.onclick=openScene);
-$('#places').onclick=e=>{const b=e.target.closest('button');if(!b)return;SC.bg=b.dataset.s;sel=null;keep();drawScene();tone(560);say(SCN.find(s=>s.id===SC.bg).t)};
+$('#places').onclick=e=>{const b=e.target.closest('button');if(!b)return;if(b.id==='sweep'){if(items().length)ask('要把這個場景清空嗎？貼紙會收回下面。',()=>{SC.items[SC.bg]=[];sel=null;keep();drawItems();tone(330,0,.2)});return}SC.bg=b.dataset.s;sel=null;keep();drawScene();tone(560);say(SCN.find(s=>s.id===SC.bg).t)};
 const lp=(x,y)=>new DOMPoint(x,y).matrixTransform(land.getScreenCTM().inverse());
 const fit=(t,x,y)=>{const a=land.getBoundingClientRect(),p=lp(a.left,a.top),q=lp(a.right,a.bottom);t.x=Math.round(Math.max(p.x+24,Math.min(q.x-24,x)));t.y=Math.round(Math.max(p.y+24,Math.min(q.y-24,y)))};
 const touchIt=t=>{const l=LEARN[t.k],g=$('#its').children[items().indexOf(t)];play(g.querySelector('.act'),t.k);burst(land,l[4],t.x,t.y,.7*t.s);cry(t.k);names(t.k)};
@@ -808,7 +835,7 @@ hot?.ready?hot.ready(boot):boot(hot?.data||{});
 <script>
 /* 離線外殼：下載遊戲到手機、顯示進度、告訴大人現在能不能離線。遊戲本身不知道有這一段。 */
 {
-const V='b0857ecf',FILES={"index.html": 121236, "huninn.woff2": 104004, "manifest.webmanifest": 337, "icon-180.png": 16900, "icon-512.png": 55377},NAME='snow-puzzle-'+V,WAIT=20000;/* FILES：檔名 → 大小 */
+const V='8ee3964c',FILES={"index.html": 124571, "huninn.woff2": 104264, "manifest.webmanifest": 337, "icon-180.png": 16900, "icon-512.png": 55377},NAME='snow-puzzle-'+V,WAIT=20000;/* FILES：檔名 → 大小 */
 const bar=document.getElementById('net'),app=navigator.standalone===true||matchMedia('(display-mode: standalone)').matches,sw=navigator.serviceWorker;
 const el=(t,p)=>Object.assign(document.createElement(t),p);
 const show=(t,b,f)=>{bar.hidden=false;bar.replaceChildren(el('span',{textContent:t}));if(b)bar.append(el('button',{textContent:b,onclick:f}))};

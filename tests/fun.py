@@ -36,6 +36,13 @@ with sync_playwright() as p:
     g.reload();g.click('#people button:nth-child(1)');g.click('#home .toScene');assert len(items())==3 and g.locator('.it').count()==3;g.click('#scene .home')
     g.click('#toWho');g.click('#people button:nth-child(2)');g.click('#home .toScene');assert g.locator('.it').count()==0 and g.locator('#tray button').count()==7;print('重開保留，角色之間分開 OK');g.click('#scene .home')
     g.click('#toWho');g.click('#people button:nth-child(1)');g.click('#toBook');g.click('#album button[data-id=walrus]');assert '海象的長牙' in g.evaluate('SAID.at(-1)');print('貼紙簿點選會唸 OK')
+    g.click('#wipe');snap('k1');g.click('#askNo');assert g.inner_text('#count')=='23 / 92'
+    st=lambda:g.evaluate("k=>[localStorage.getItem(k+':a'),localStorage.getItem(k+':a:scene')]",K);o=st()
+    g.click('#wipe');g.click('#askYes');assert g.inner_text('#count')=='0 / 92' and g.is_disabled('#wipe');snap('k2');g.click('#undo button');assert st()==o and g.inner_text('#count')=='23 / 92'
+    g.click('#wipe');g.click('#askYes');g.click('#book .home');g.click('#mode-adv');assert 'shut' in g.get_attribute('#card-walrus','class');g.click('#mode-basic');g.reload();g.click('#people button:nth-child(1)');g.click('#toBook');assert g.inner_text('#count')=='0 / 92' and g.is_hidden('#undo')
+    g.evaluate("([k,o])=>{localStorage.setItem(k+':a',o[0]);localStorage.setItem(k+':a:scene',o[1])}",[K,o]);g.reload();g.click('#people button:nth-child(1)')
+    g.click('#home .toScene');n=g.locator('.it').count();assert n==3;g.click('#sweep');g.click('#askNo');assert g.locator('.it').count()==3;g.click('#sweep');g.click('#askYes');assert g.locator('.it').count()==0 and g.is_disabled('#sweep');snap('k3')
+    g.click('#places [data-s=sea]');assert g.locator('.it').count()==3;g.click('#scene .home');g.click('#toBook');print('貼紙簿清除、復原，場景清空 OK')
     snap('f5');g.set_viewport_size({'width':360,'height':640});g.click('#book .home');assert g.evaluate('document.documentElement.scrollWidth')<=360;g.click('#home .toScene');assert g.evaluate('document.documentElement.scrollWidth')<=360;snap('f6')
     g.set_viewport_size({'width':1024,'height':700});g.wait_for_timeout(200);snap('f7')
     # 每隻動物的動作與特效都跑一次
